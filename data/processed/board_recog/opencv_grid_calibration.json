@@ -1,0 +1,51 @@
+{
+  "method": "opencv_candidate_lattice_fit",
+  "source_image": "C:\\Users\\Mark\\Documents\\BreadBoardBuddy\\data\\raw\\board_recog\\topdown_830.jpg",
+  "image_width": 1280,
+  "image_height": 853,
+  "columns": 63,
+  "rows_per_bank": 5,
+  "candidate_count": 638,
+  "matched_count": 630,
+  "missing_count": 0,
+  "unmatched_candidate_count": 8,
+  "banks": {
+    "upper": {
+      "column_coefficients": [
+        -0.05526191205808429,
+        -4.661252558171847e-05,
+        67.48274371155779
+      ],
+      "row_coefficients": [
+        0.00014986129128155958,
+        0.05826748035096709,
+        -18.155818887913828
+      ],
+      "column_pitch_px": 18.09574514597266,
+      "row_pitch_px": 17.16227506520045,
+      "assigned_count": 315,
+      "coverage": 1.0,
+      "median_grid_fit_residual_px": 0.6211567910548577,
+      "p95_grid_fit_residual_px": 3.1927951188312313
+    },
+    "lower": {
+      "column_coefficients": [
+        -0.055319399775322055,
+        -0.00017234172587779484,
+        67.57322952804873
+      ],
+      "row_coefficients": [
+        8.505034544091229e-05,
+        0.05861699808597748,
+        -25.238950009667267
+      ],
+      "column_pitch_px": 18.076941850344113,
+      "row_pitch_px": 17.060057761491727,
+      "assigned_count": 315,
+      "coverage": 1.0,
+      "median_grid_fit_residual_px": 0.8143554357907458,
+      "p95_grid_fit_residual_px": 3.075015528913967
+    }
+  },
+  "interpretation": "Residuals measure agreement between candidates and the fitted grid. They are not independent ground-truth detection accuracy metrics."
+}
