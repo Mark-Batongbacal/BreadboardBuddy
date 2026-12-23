@@ -55,6 +55,45 @@ def _center_ring_contrast(gray: np.ndarray, x: float, y: float, radius: float) -
     return float(np.mean(ring) - np.mean(inner))
 
 
+def _contour_ring_contrast(
+    gray: np.ndarray,
+    roi: np.ndarray,
+    contour: np.ndarray,
+    bx: int,
+    by: int,
+    width: int,
+    height: int,
+    center_x: float,
+    center_y: float,
+    radius: float,
+) -> float:
+    """Return ring brightness minus foreground-contour brightness.
+
+    Used as a fallback when a bright metallic contact in the hole centre
+    cancels out the dark rim inside the inner disc of _center_ring_contrast.
+    """
+    contour_mask = np.zeros((height, width), dtype=np.uint8)
+    cv2.drawContours(contour_mask, [contour - [bx, by]], -1, 1, -1)
+    fg_pixels = roi[by : by + height, bx : bx + width][contour_mask == 1]
+    if fg_pixels.size == 0:
+        return 0.0
+
+    outer_radius = max(max(1.5, radius * 0.45) + 1.0, radius * 1.35)
+    x0 = max(0, int(np.floor(center_x - outer_radius - 1)))
+    x1 = min(gray.shape[1], int(np.ceil(center_x + outer_radius + 2)))
+    y0 = max(0, int(np.floor(center_y - outer_radius - 1)))
+    y1 = min(gray.shape[0], int(np.ceil(center_y + outer_radius + 2)))
+    yy, xx = np.ogrid[y0:y1, x0:x1]
+    distance_squared = (xx - center_x) ** 2 + (yy - center_y) ** 2
+    ring = gray[y0:y1, x0:x1][
+        (distance_squared >= (radius * 0.8) ** 2)
+        & (distance_squared <= outer_radius**2)
+    ]
+    if ring.size == 0:
+        return 0.0
+    return float(np.mean(ring) - np.mean(fg_pixels))
+
+
 def _to_gray(image: np.ndarray) -> np.ndarray:
     if image is None or image.size == 0:
         raise ValueError("Input image is empty.")
@@ -192,9 +231,26 @@ def detect_hole_candidates(
                     rejection = "perimeter"
                 else:
                     circularity = float(4.0 * np.pi * area / (perimeter * perimeter))
+                    effective_circularity = circularity
                     if circularity < min_circularity:
-                        rejection = "circularity"
-                    else:
+                        # A bright metallic contact can break a hole's dark rim into
+                        # a C/U-shape whose inner+outer boundary halves area and
+                        # doubles perimeter. Accept compact convex hulls.
+                        hull = cv2.convexHull(contour)
+                        hull_area = float(cv2.contourArea(hull))
+                        hull_perimeter = float(cv2.arcLength(hull, True))
+                        hull_circularity = (
+                            float(4.0 * np.pi * hull_area / (hull_perimeter * hull_perimeter))
+                            if hull_perimeter > 0
+                            else 0.0
+                        )
+                        solidity = area / hull_area if hull_area > 0 else 0.0
+                        if hull_circularity < max(0.55, min_circularity) or solidity < 0.42:
+                            rejection = "circularity"
+                        else:
+                            effective_circularity = hull_circularity
+
+                    if rejection is None:
                         moments = cv2.moments(contour)
                         if moments["m00"] == 0:
                             rejection = "zero_moments"
@@ -209,7 +265,14 @@ def detect_hole_candidates(
                             # a reflective centre inside a dark aperture. Keep the
                             # contrast magnitude gate but do not assume one polarity.
                             if abs(contrast) < min_contrast:
-                                rejection = "contrast"
+                                fallback_contrast = _contour_ring_contrast(
+                                    gray, roi, contour, bx, by, width, height,
+                                    center_x, center_y, radius,
+                                )
+                                if abs(fallback_contrast) < min_contrast:
+                                    rejection = "contrast"
+                                else:
+                                    contrast = fallback_contrast
 
             contour_report: dict[str, Any] = {
                 "contour_index": contour_index,
@@ -235,7 +298,7 @@ def detect_hole_candidates(
                 y=float(center_y),
                 radius=float(radius),
                 area=area,
-                circularity=circularity,
+                circularity=effective_circularity,
                 contrast=contrast,
                 bank=bank,
             )

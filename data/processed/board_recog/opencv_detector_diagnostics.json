@@ -1,7 +1,7 @@
 {
   "method": "opencv_contour_filter_diagnostics",
   "coordinate_frame": "source image rotated 180 degrees before processing",
-  "candidate_count_after_deduplication": 595,
+  "candidate_count_after_deduplication": 640,
   "detector_parameters": {
     "blackhat_kernel": 13,
     "min_contrast": 3.0,
@@ -43,21 +43,21 @@
         "dimensions": 2,
         "aspect_ratio": 0,
         "perimeter": 0,
-        "circularity": 17,
+        "circularity": 3,
         "zero_moments": 0,
-        "contrast": 2,
+        "contrast": 0,
         "duplicates": 0
       },
-      "accepted_before_deduplication": 309,
-      "accepted_after_deduplication": 309,
+      "accepted_before_deduplication": 325,
+      "accepted_after_deduplication": 325,
       "contour_rejection_counts": {
         "area": 32,
         "dimensions": 2,
         "aspect_ratio": 0,
         "perimeter": 0,
-        "circularity": 17,
+        "circularity": 3,
         "zero_moments": 0,
-        "contrast": 2,
+        "contrast": 0,
         "duplicates": 0
       },
       "contour_summaries": [
@@ -232,14 +232,14 @@
             8
           ],
           "center": [
-            1065.5,
-            702.0
+            1065.1159420289855,
+            701.4710144927536
           ],
           "area": 23.0,
           "perimeter": 37.31370830535889,
           "circularity": 0.2075873456181304,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 26.519230769230774,
+          "rejection": null
         },
         {
           "contour_index": 10,
@@ -1294,14 +1294,14 @@
             9
           ],
           "center": [
-            291.5,
-            698.5
+            291.93798449612405,
+            697.8333333333334
           ],
           "area": 43.0,
           "perimeter": 44.97056245803833,
           "circularity": 0.26719091101582676,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 34.317520556609736,
+          "rejection": null
         },
         {
           "contour_index": 69,
@@ -1366,14 +1366,14 @@
             5
           ],
           "center": [
-            860.0,
-            686.5
+            859.2916666666666,
+            686.8333333333334
           ],
           "area": 12.0,
           "perimeter": 22.485281229019165,
           "circularity": 0.29825962159906244,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 20.917857142857144,
+          "rejection": null
         },
         {
           "contour_index": 73,
@@ -1438,14 +1438,14 @@
             6
           ],
           "center": [
-            895.5,
-            683.0
+            895.2777777777777,
+            682.0833333333334
           ],
           "area": 6.0,
           "perimeter": 17.656854152679443,
           "circularity": 0.2418435198113792,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 8.973544973544989,
+          "rejection": null
         },
         {
           "contour_index": 77,
@@ -1960,14 +1960,14 @@
             7
           ],
           "center": [
-            859.5,
-            680.5
+            859.8,
+            680.3111111111111
           ],
           "area": 15.0,
           "perimeter": 31.313708305358887,
           "circularity": 0.1922348484668174,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 107.58695652173913,
+          "rejection": null
         },
         {
           "contour_index": 106,
@@ -2722,8 +2722,8 @@
           "area": 68.5,
           "perimeter": 36.72792172431946,
           "circularity": 0.6381278912641604,
-          "contrast": 0.0535714285714306,
-          "rejection": "contrast"
+          "contrast": 51.838178294573645,
+          "rejection": null
         },
         {
           "contour_index": 148,
@@ -3022,14 +3022,14 @@
             7
           ],
           "center": [
-            778.0,
-            660.5
+            777.2403100775193,
+            659.3953488372093
           ],
           "area": 21.5,
           "perimeter": 31.899494767189026,
           "circularity": 0.265509897257335,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 67.04273504273505,
+          "rejection": null
         },
         {
           "contour_index": 165,
@@ -3382,14 +3382,14 @@
             9
           ],
           "center": [
-            1065.0,
-            660.5
+            1064.5464480874316,
+            659.655737704918
           ],
           "area": 30.5,
           "perimeter": 36.72792184352875,
           "circularity": 0.28412993514180807,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 66.67142857142858,
+          "rejection": null
         },
         {
           "contour_index": 185,
@@ -4048,14 +4048,14 @@
             8
           ],
           "center": [
-            1623.5,
-            656.0
+            1623.52,
+            654.76
           ],
           "area": 25.0,
           "perimeter": 43.79898953437805,
           "circularity": 0.16376522651929953,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": -5.203571428571436,
+          "rejection": null
         },
         {
           "contour_index": 222,
@@ -4174,14 +4174,14 @@
             7
           ],
           "center": [
-            901.0,
-            640.5
+            900.3333333333333,
+            639.4324324324324
           ],
           "area": 18.5,
           "perimeter": 27.899494767189026,
           "circularity": 0.298668152181011,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 80.58490566037736,
+          "rejection": null
         },
         {
           "contour_index": 229,
@@ -4228,14 +4228,14 @@
             7
           ],
           "center": [
-            757.5,
-            640.5
+            757.2991452991453,
+            640.034188034188
           ],
           "area": 19.5,
           "perimeter": 30.727921843528748,
           "circularity": 0.25952434063819896,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 36.42207792207793,
+          "rejection": null
         },
         {
           "contour_index": 232,
@@ -4588,14 +4588,14 @@
             8
           ],
           "center": [
-            860.0,
-            640.0
+            859.8125,
+            639.34375
           ],
           "area": 16.0,
           "perimeter": 27.313708305358887,
           "circularity": 0.26950604604736045,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 47.63055555555556,
+          "rejection": null
         },
         {
           "contour_index": 252,
@@ -4630,8 +4630,8 @@
           "area": 36.0,
           "perimeter": 24.82842707633972,
           "circularity": 0.7338612402793793,
-          "contrast": 1.2592592592592524,
-          "rejection": "contrast"
+          "contrast": 50.82842025699169,
+          "rejection": null
         },
         {
           "contour_index": 254,
@@ -5524,14 +5524,14 @@
             8
           ],
           "center": [
-            901.0,
-            620.0
+            900.8217054263565,
+            618.9147286821706
           ],
           "area": 21.5,
           "perimeter": 33.899494767189026,
           "circularity": 0.23510500397662315,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 62.93032015065913,
+          "rejection": null
         },
         {
           "contour_index": 304,
@@ -5596,14 +5596,14 @@
             7
           ],
           "center": [
-            757.0,
-            619.5
+            756.8761904761905,
+            619.6380952380953
           ],
           "area": 17.5,
           "perimeter": 33.071067690849304,
           "circularity": 0.20107194560937217,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 11.261437908496731,
+          "rejection": null
         },
         {
           "contour_index": 308,
@@ -6568,14 +6568,14 @@
             8
           ],
           "center": [
-            293.0,
-            613.0
+            291.32916666666665,
+            612.7791666666667
           ],
           "area": 40.0,
           "perimeter": 41.31370830535889,
           "circularity": 0.294497422174209,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 14.080919080919088,
+          "rejection": null
         }
       ]
     },
@@ -6595,21 +6595,21 @@
         "dimensions": 10,
         "aspect_ratio": 0,
         "perimeter": 0,
-        "circularity": 26,
+        "circularity": 2,
         "zero_moments": 0,
-        "contrast": 5,
+        "contrast": 0,
         "duplicates": 0
       },
-      "accepted_before_deduplication": 286,
-      "accepted_after_deduplication": 286,
+      "accepted_before_deduplication": 315,
+      "accepted_after_deduplication": 315,
       "contour_rejection_counts": {
         "area": 28,
         "dimensions": 10,
         "aspect_ratio": 0,
         "perimeter": 0,
-        "circularity": 26,
+        "circularity": 2,
         "zero_moments": 0,
-        "contrast": 5,
+        "contrast": 0,
         "duplicates": 0
       },
       "contour_summaries": [
@@ -6982,14 +6982,14 @@
             9
           ],
           "center": [
-            483.0,
-            845.5
+            483.12925170068024,
+            845.2789115646258
           ],
           "area": 24.5,
           "perimeter": 33.899494767189026,
           "circularity": 0.26791035336871005,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 82.295,
+          "rejection": null
         },
         {
           "contour_index": 21,
@@ -7054,14 +7054,14 @@
             9
           ],
           "center": [
-            397.5,
-            845.5
+            397.51162790697674,
+            843.9302325581396
           ],
           "area": 21.5,
           "perimeter": 33.071067690849304,
           "circularity": 0.24703124746294297,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 68.3,
+          "rejection": null
         },
         {
           "contour_index": 25,
@@ -7072,14 +7072,14 @@
             9
           ],
           "center": [
-            376.5,
-            845.5
+            376.3859649122807,
+            845.3859649122807
           ],
           "area": 19.0,
           "perimeter": 32.14213538169861,
           "circularity": 0.23110748582617857,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 60.31896551724138,
+          "rejection": null
         },
         {
           "contour_index": 26,
@@ -7600,8 +7600,8 @@
           "area": 43.0,
           "perimeter": 28.485281229019165,
           "circularity": 0.6659433654851518,
-          "contrast": 1.0757918552036188,
-          "rejection": "contrast"
+          "contrast": 54.18240454076367,
+          "rejection": null
         },
         {
           "contour_index": 55,
@@ -7648,14 +7648,14 @@
             9
           ],
           "center": [
-            1003.5,
-            844.5
+            1002.9206349206348,
+            843.1904761904761
           ],
           "area": 21.0,
           "perimeter": 40.14213538169861,
           "circularity": 0.16376768735631514,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": -70.18888888888888,
+          "rejection": null
         },
         {
           "contour_index": 58,
@@ -7972,14 +7972,14 @@
             9
           ],
           "center": [
-            1437.5,
-            843.5
+            1436.54802259887,
+            842.6497175141243
           ],
           "area": 29.5,
           "perimeter": 39.071067690849304,
           "circularity": 0.2428406135044962,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 19.741379310344826,
+          "rejection": null
         },
         {
           "contour_index": 76,
@@ -8386,14 +8386,14 @@
             8
           ],
           "center": [
-            334.0,
-            824.0
+            333.7037037037037,
+            823.6944444444445
           ],
           "area": 18.0,
           "perimeter": 28.485281229019165,
           "circularity": 0.27876699020308676,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 72.73333333333333,
+          "rejection": null
         },
         {
           "contour_index": 99,
@@ -8584,14 +8584,14 @@
             8
           ],
           "center": [
-            1437.0,
-            823.0
+            1436.409090909091,
+            822.3560606060606
           ],
           "area": 22.0,
           "perimeter": 39.65685415267944,
           "circularity": 0.17579075228078844,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 23.218390804597696,
+          "rejection": null
         },
         {
           "contour_index": 110,
@@ -8854,14 +8854,14 @@
             9
           ],
           "center": [
-            1126.5,
-            823.5
+            1126.328125,
+            823.546875
           ],
           "area": 32.0,
           "perimeter": 37.31370830535889,
           "circularity": 0.2888171765121814,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 67.14080459770113,
+          "rejection": null
         },
         {
           "contour_index": 125,
@@ -8872,14 +8872,14 @@
             9
           ],
           "center": [
-            1106.5,
-            823.5
+            1106.4880952380952,
+            822.1904761904761
           ],
           "area": 28.0,
           "perimeter": 40.485281229019165,
           "circularity": 0.21467109645867244,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 18.34210526315789,
+          "rejection": null
         },
         {
           "contour_index": 126,
@@ -8890,14 +8890,14 @@
             9
           ],
           "center": [
-            1085.5,
-            823.5
+            1085.1666666666665,
+            823.7258064516129
           ],
           "area": 31.0,
           "perimeter": 38.485281229019165,
           "circularity": 0.26301603647883853,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 14.537704918032787,
+          "rejection": null
         },
         {
           "contour_index": 127,
@@ -8926,14 +8926,14 @@
             9
           ],
           "center": [
-            1044.5,
-            823.5
+            1044.1182795698924,
+            823.4086021505376
           ],
           "area": 31.0,
           "perimeter": 40.485281229019165,
           "circularity": 0.2376715710792445,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": -18.400000000000006,
+          "rejection": null
         },
         {
           "contour_index": 129,
@@ -8944,14 +8944,14 @@
             9
           ],
           "center": [
-            1024.5,
-            823.5
+            1024.1866666666665,
+            822.7466666666667
           ],
           "area": 25.0,
           "perimeter": 39.31370830535889,
           "circularity": 0.2032646472512654,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": -28.958064516129028,
+          "rejection": null
         },
         {
           "contour_index": 130,
@@ -8962,14 +8962,14 @@
             9
           ],
           "center": [
-            1003.5,
-            823.5
+            1002.8969696969696,
+            822.2666666666667
           ],
           "area": 27.5,
           "perimeter": 37.899494767189026,
           "circularity": 0.24058897221853293,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 18.76774193548387,
+          "rejection": null
         },
         {
           "contour_index": 131,
@@ -9004,8 +9004,8 @@
           "area": 41.5,
           "perimeter": 28.242640614509583,
           "circularity": 0.6538036809250956,
-          "contrast": -2.5500000000000114,
-          "rejection": "contrast"
+          "contrast": 50.224999999999994,
+          "rejection": null
         },
         {
           "contour_index": 133,
@@ -9016,14 +9016,14 @@
             9
           ],
           "center": [
-            942.0,
-            823.5
+            941.1777777777777,
+            822.3955555555556
           ],
           "area": 37.5,
           "perimeter": 39.899494767189026,
           "circularity": 0.2960099700178126,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 27.813725490196077,
+          "rejection": null
         },
         {
           "contour_index": 134,
@@ -9364,8 +9364,8 @@
           "area": 42.0,
           "perimeter": 26.0,
           "circularity": 0.7807508369868126,
-          "contrast": -2.339285714285708,
-          "rejection": "contrast"
+          "contrast": 31.678571428571438,
+          "rejection": null
         },
         {
           "contour_index": 153,
@@ -9376,14 +9376,14 @@
             9
           ],
           "center": [
-            1106.5,
-            803.5
+            1106.595744680851,
+            801.7943262411347
           ],
           "area": 23.5,
           "perimeter": 39.899494767189026,
           "circularity": 0.18549958121116256,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 27.50677966101695,
+          "rejection": null
         },
         {
           "contour_index": 154,
@@ -9412,14 +9412,14 @@
             8
           ],
           "center": [
-            1065.0,
-            803.0
+            1064.9345238095239,
+            801.7738095238095
           ],
           "area": 28.0,
           "perimeter": 34.485281229019165,
           "circularity": 0.29586960458203015,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 28.78333333333333,
+          "rejection": null
         },
         {
           "contour_index": 156,
@@ -9448,14 +9448,14 @@
             8
           ],
           "center": [
-            1024.5,
-            803.0
+            1024.1156462585034,
+            801.8231292517007
           ],
           "area": 24.5,
           "perimeter": 35.899494767189026,
           "circularity": 0.23889071773388695,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": -3.012820512820511,
+          "rejection": null
         },
         {
           "contour_index": 158,
@@ -9466,14 +9466,14 @@
             8
           ],
           "center": [
-            1003.5,
-            803.0
+            1002.324074074074,
+            801.7962962962963
           ],
           "area": 18.0,
           "perimeter": 34.485281229019165,
           "circularity": 0.19020188865987653,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 27.47115384615384,
+          "rejection": null
         },
         {
           "contour_index": 159,
@@ -9880,14 +9880,14 @@
             9
           ],
           "center": [
-            483.5,
-            803.5
+            483.6545454545454,
+            802.9090909090909
           ],
           "area": 27.5,
           "perimeter": 36.72792184352875,
           "circularity": 0.25618272840654827,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 76.28333333333333,
+          "rejection": null
         },
         {
           "contour_index": 182,
@@ -10402,14 +10402,14 @@
             10
           ],
           "center": [
-            983.0,
-            803.0
+            981.9671361502346,
+            801.1502347417841
           ],
           "area": 35.5,
           "perimeter": 44.72792184352875,
           "circularity": 0.22298763237757477,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 95.07739557739558,
+          "rejection": null
         },
         {
           "contour_index": 211,
@@ -10426,8 +10426,8 @@
           "area": 44.5,
           "perimeter": 31.899494767189026,
           "circularity": 0.5495437408349492,
-          "contrast": 2.5969696969697083,
-          "rejection": "contrast"
+          "contrast": 50.146969696969705,
+          "rejection": null
         },
         {
           "contour_index": 212,
@@ -10690,14 +10690,14 @@
             9
           ],
           "center": [
-            1106.5,
-            782.5
+            1106.3563218390805,
+            780.7528735632184
           ],
           "area": 29.0,
           "perimeter": 35.65685415267944,
           "circularity": 0.28663011151656503,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 88.76610169491525,
+          "rejection": null
         },
         {
           "contour_index": 227,
@@ -10744,14 +10744,14 @@
             9
           ],
           "center": [
-            1044.5,
-            782.5
+            1044.189655172414,
+            781.0632183908046
           ],
           "area": 29.0,
           "perimeter": 37.65685415267944,
           "circularity": 0.2569921095202559,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 70.55120056497174,
+          "rejection": null
         },
         {
           "contour_index": 230,
@@ -10762,14 +10762,14 @@
             9
           ],
           "center": [
-            1024.5,
-            782.5
+            1024.0056497175142,
+            780.9491525423729
           ],
           "area": 29.5,
           "perimeter": 35.899494767189026,
           "circularity": 0.2876439254346802,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 53.608286252354056,
+          "rejection": null
         },
         {
           "contour_index": 231,
@@ -10870,14 +10870,14 @@
             12
           ],
           "center": [
-            880.5,
-            784.0
+            879.9766081871345,
+            781.7894736842105
           ],
           "area": 28.5,
           "perimeter": 46.870057106018066,
           "circularity": 0.16302858484433902,
-          "contrast": null,
-          "rejection": "circularity"
+          "contrast": 49.63809523809525,
+          "rejection": null
         },
         {
           "contour_index": 237,
@@ -12298,8 +12298,8 @@
           "area": 35.5,
           "perimeter": 37.071067690849304,
           "circularity": 0.32461458454665737,
-          "contrast": -0.2277777777777743,
-          "rejection": "contrast"
+          "contrast": 59.99444444444445,
+          "rejection": null
         },
         {
           "contour_index": 316,
@@ -13010,39 +13010,9 @@
     {
       "bank": "upper",
       "row": "A",
-      "column": 35,
-      "predicted_x": 899.653,
-      "predicted_y": 618.482,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 303,
-          "bbox": [
-            897,
-            616,
-            8,
-            8
-          ],
-          "center": [
-            901.0,
-            620.0
-          ],
-          "area": 21.5,
-          "perimeter": 33.899494767189026,
-          "circularity": 0.23510500397662315,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 2.029
-        }
-      ]
-    },
-    {
-      "bank": "upper",
-      "row": "A",
-      "column": 37,
-      "predicted_x": 858.451,
-      "predicted_y": 618.532,
+      "column": 38,
+      "predicted_x": 858.562,
+      "predicted_y": 618.569,
       "nearby_radius_px": 10.0,
       "nearby_contour_count": 2,
       "nearby_contours": [
@@ -13063,7 +13033,7 @@
           "circularity": 0.13219759098850262,
           "contrast": null,
           "rejection": "circularity",
-          "distance_to_missing_center_px": 1.827
+          "distance_to_missing_center_px": 1.713
         },
         {
           "contour_index": 292,
@@ -13082,37 +13052,7 @@
           "circularity": null,
           "contrast": null,
           "rejection": "area",
-          "distance_to_missing_center_px": 6.982
-        }
-      ]
-    },
-    {
-      "bank": "upper",
-      "row": "A",
-      "column": 42,
-      "predicted_x": 755.445,
-      "predicted_y": 618.657,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 307,
-          "bbox": [
-            753,
-            616,
-            8,
-            7
-          ],
-          "center": [
-            757.0,
-            619.5
-          ],
-          "area": 17.5,
-          "perimeter": 33.071067690849304,
-          "circularity": 0.20107194560937217,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 1.769
+          "distance_to_missing_center_px": 6.954
         }
       ]
     },
@@ -13120,168 +13060,59 @@
       "bank": "upper",
       "row": "A",
       "column": 63,
-      "predicted_x": 322.821,
-      "predicted_y": 619.182,
+      "predicted_x": 343.653,
+      "predicted_y": 619.208,
       "nearby_radius_px": 10.0,
       "nearby_contour_count": 1,
       "nearby_contours": [
         {
-          "contour_index": 359,
+          "contour_index": 358,
           "bbox": [
-            312,
+            333,
             612,
             6,
             8
           ],
           "center": [
-            314.34358974358975,
-            615.3282051282051
+            335.7978142076502,
+            615.3169398907104
           ],
-          "area": 32.5,
+          "area": 30.5,
           "perimeter": 23.41421353816986,
-          "circularity": 0.7449619230270952,
-          "contrast": 46.191489361702125,
+          "circularity": 0.699118112379274,
+          "contrast": 56.41944444444445,
           "rejection": null,
-          "distance_to_missing_center_px": 9.313
+          "distance_to_missing_center_px": 8.765
         }
       ]
     },
     {
       "bank": "upper",
       "row": "B",
-      "column": 35,
-      "predicted_x": 899.776,
-      "predicted_y": 639.129,
+      "column": 1,
+      "predicted_x": 1620.74,
+      "predicted_y": 638.266,
       "nearby_radius_px": 10.0,
       "nearby_contour_count": 1,
       "nearby_contours": [
         {
-          "contour_index": 228,
+          "contour_index": 289,
           "bbox": [
-            897,
-            637,
-            8,
-            7
-          ],
-          "center": [
-            901.0,
-            640.5
-          ],
-          "area": 18.5,
-          "perimeter": 27.899494767189026,
-          "circularity": 0.298668152181011,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 1.838
-        }
-      ]
-    },
-    {
-      "bank": "upper",
-      "row": "B",
-      "column": 37,
-      "predicted_x": 858.574,
-      "predicted_y": 639.179,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 2,
-      "nearby_contours": [
-        {
-          "contour_index": 251,
-          "bbox": [
-            857,
-            636,
-            6,
+            1618,
+            631,
+            15,
             8
           ],
           "center": [
-            860.0,
-            640.0
+            1625.5,
+            635.0
           ],
-          "area": 16.0,
-          "perimeter": 27.313708305358887,
-          "circularity": 0.26950604604736045,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 1.645
-        },
-        {
-          "contour_index": 223,
-          "bbox": [
-            859,
-            645,
-            5,
-            2
-          ],
-          "center": [
-            861.5,
-            646.0
-          ],
-          "area": 0.0,
-          "perimeter": 8.828427076339722,
+          "area": 67.5,
+          "perimeter": 37.899494767189026,
           "circularity": null,
           "contrast": null,
-          "rejection": "area",
-          "distance_to_missing_center_px": 7.422
-        }
-      ]
-    },
-    {
-      "bank": "upper",
-      "row": "B",
-      "column": 41,
-      "predicted_x": 776.169,
-      "predicted_y": 639.279,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 253,
-          "bbox": [
-            774,
-            636,
-            7,
-            8
-          ],
-          "center": [
-            777.0,
-            639.9166666666666
-          ],
-          "area": 36.0,
-          "perimeter": 24.82842707633972,
-          "circularity": 0.7338612402793793,
-          "contrast": 1.2592592592592524,
-          "rejection": "contrast",
-          "distance_to_missing_center_px": 1.047
-        }
-      ]
-    },
-    {
-      "bank": "upper",
-      "row": "B",
-      "column": 42,
-      "predicted_x": 755.568,
-      "predicted_y": 639.304,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 231,
-          "bbox": [
-            754,
-            637,
-            7,
-            7
-          ],
-          "center": [
-            757.5,
-            640.5
-          ],
-          "area": 19.5,
-          "perimeter": 30.727921843528748,
-          "circularity": 0.25952434063819896,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 2.272
+          "rejection": "dimensions",
+          "distance_to_missing_center_px": 5.773
         }
       ]
     },
@@ -13289,98 +13120,38 @@
       "bank": "upper",
       "row": "B",
       "column": 63,
-      "predicted_x": 322.944,
-      "predicted_y": 639.829,
+      "predicted_x": 343.765,
+      "predicted_y": 639.849,
       "nearby_radius_px": 10.0,
       "nearby_contour_count": 1,
       "nearby_contours": [
         {
-          "contour_index": 288,
+          "contour_index": 287,
           "bbox": [
-            312,
+            333,
             633,
-            5,
+            6,
             8
           ],
           "center": [
-            314.030303030303,
-            636.5575757575757
+            335.82456140350877,
+            636.2573099415205
           ],
-          "area": 27.5,
-          "perimeter": 21.41421353816986,
-          "circularity": 0.7535955056923024,
-          "contrast": 44.09398496240602,
+          "area": 28.5,
+          "perimeter": 27.899494767189026,
+          "circularity": 0.4601103966031791,
+          "contrast": 58.58611111111111,
           "rejection": null,
-          "distance_to_missing_center_px": 9.495
+          "distance_to_missing_center_px": 8.715
         }
       ]
     },
     {
       "bank": "upper",
       "row": "C",
-      "column": 27,
-      "predicted_x": 1064.708,
-      "predicted_y": 659.576,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 184,
-          "bbox": [
-            1061,
-            656,
-            8,
-            9
-          ],
-          "center": [
-            1065.0,
-            660.5
-          ],
-          "area": 30.5,
-          "perimeter": 36.72792184352875,
-          "circularity": 0.28412993514180807,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 0.969
-        }
-      ]
-    },
-    {
-      "bank": "upper",
-      "row": "C",
-      "column": 41,
-      "predicted_x": 776.292,
-      "predicted_y": 659.926,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 164,
-          "bbox": [
-            774,
-            657,
-            8,
-            7
-          ],
-          "center": [
-            778.0,
-            660.5
-          ],
-          "area": 21.5,
-          "perimeter": 31.899494767189026,
-          "circularity": 0.265509897257335,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 1.801
-        }
-      ]
-    },
-    {
-      "bank": "upper",
-      "row": "C",
-      "column": 62,
-      "predicted_x": 343.668,
-      "predicted_y": 660.451,
+      "column": 63,
+      "predicted_x": 343.878,
+      "predicted_y": 660.491,
       "nearby_radius_px": 10.0,
       "nearby_contour_count": 1,
       "nearby_contours": [
@@ -13401,133 +13172,46 @@
           "circularity": 0.5572915465571108,
           "contrast": 68.81666666666666,
           "rejection": null,
-          "distance_to_missing_center_px": 9.081
+          "distance_to_missing_center_px": 9.292
         }
       ]
     },
     {
       "bank": "upper",
-      "row": "C",
-      "column": 63,
-      "predicted_x": 323.067,
-      "predicted_y": 660.476,
+      "row": "D",
+      "column": 1,
+      "predicted_x": 1620.965,
+      "predicted_y": 679.549,
       "nearby_radius_px": 10.0,
       "nearby_contour_count": 1,
       "nearby_contours": [
         {
-          "contour_index": 220,
+          "contour_index": 146,
           "bbox": [
-            311,
-            654,
-            6,
-            8
+            1618,
+            672,
+            15,
+            9
           ],
           "center": [
-            313.76881720430106,
-            657.5806451612904
-          ],
-          "area": 31.0,
-          "perimeter": 23.656854152679443,
-          "circularity": 0.6960774634321742,
-          "contrast": 46.888888888888886,
-          "rejection": null,
-          "distance_to_missing_center_px": 9.739
-        }
-      ]
-    },
-    {
-      "bank": "upper",
-      "row": "D",
-      "column": 37,
-      "predicted_x": 858.82,
-      "predicted_y": 680.473,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 4,
-      "nearby_contours": [
-        {
-          "contour_index": 105,
-          "bbox": [
-            856,
-            677,
-            7,
-            7
-          ],
-          "center": [
-            859.5,
-            680.5
-          ],
-          "area": 15.0,
-          "perimeter": 31.313708305358887,
-          "circularity": 0.1922348484668174,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 0.681
-        },
-        {
-          "contour_index": 127,
-          "bbox": [
-            860,
-            676,
-            1,
-            1
-          ],
-          "center": [
-            860.5,
+            1625.5,
             676.5
           ],
-          "area": 0.0,
-          "perimeter": 0.0,
+          "area": 76.0,
+          "perimeter": 38.97056245803833,
           "circularity": null,
           "contrast": null,
-          "rejection": "area",
-          "distance_to_missing_center_px": 4.314
-        },
-        {
-          "contour_index": 72,
-          "bbox": [
-            856,
-            684,
-            8,
-            5
-          ],
-          "center": [
-            860.0,
-            686.5
-          ],
-          "area": 12.0,
-          "perimeter": 22.485281229019165,
-          "circularity": 0.29825962159906244,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 6.141
-        },
-        {
-          "contour_index": 71,
-          "bbox": [
-            865,
-            684,
-            2,
-            3
-          ],
-          "center": [
-            866.0,
-            685.5
-          ],
-          "area": 0.5,
-          "perimeter": 5.414213538169861,
-          "circularity": null,
-          "contrast": null,
-          "rejection": "area",
-          "distance_to_missing_center_px": 8.765
+          "rejection": "dimensions",
+          "distance_to_missing_center_px": 5.465
         }
       ]
     },
     {
       "bank": "upper",
       "row": "D",
-      "column": 62,
-      "predicted_x": 343.791,
-      "predicted_y": 681.098,
+      "column": 63,
+      "predicted_x": 343.99,
+      "predicted_y": 681.133,
       "nearby_radius_px": 10.0,
       "nearby_contour_count": 1,
       "nearby_contours": [
@@ -13548,56 +13232,16 @@
           "circularity": 0.4698206131983093,
           "contrast": 51.61594202898551,
           "rejection": null,
-          "distance_to_missing_center_px": 9.253
+          "distance_to_missing_center_px": 9.452
         }
       ]
     },
     {
       "bank": "upper",
-      "row": "D",
+      "row": "E",
       "column": 63,
-      "predicted_x": 323.19,
-      "predicted_y": 681.123,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 0,
-      "nearby_contours": []
-    },
-    {
-      "bank": "upper",
-      "row": "E",
-      "column": 27,
-      "predicted_x": 1064.954,
-      "predicted_y": 700.87,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 9,
-          "bbox": [
-            1062,
-            698,
-            7,
-            8
-          ],
-          "center": [
-            1065.5,
-            702.0
-          ],
-          "area": 23.0,
-          "perimeter": 37.31370830535889,
-          "circularity": 0.2075873456181304,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 1.255
-        }
-      ]
-    },
-    {
-      "bank": "upper",
-      "row": "E",
-      "column": 62,
-      "predicted_x": 343.915,
-      "predicted_y": 701.745,
+      "predicted_x": 344.103,
+      "predicted_y": 701.774,
       "nearby_radius_px": 10.0,
       "nearby_contour_count": 1,
       "nearby_contours": [
@@ -13618,167 +13262,7 @@
           "circularity": 0.6521535410068775,
           "contrast": 60.88461538461539,
           "rejection": null,
-          "distance_to_missing_center_px": 9.192
-        }
-      ]
-    },
-    {
-      "bank": "upper",
-      "row": "E",
-      "column": 63,
-      "predicted_x": 323.313,
-      "predicted_y": 701.77,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 0,
-      "nearby_contours": []
-    },
-    {
-      "bank": "lower",
-      "row": "F",
-      "column": 28,
-      "predicted_x": 1043.83,
-      "predicted_y": 760.639,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 315,
-          "bbox": [
-            1041,
-            757,
-            7,
-            9
-          ],
-          "center": [
-            1044.0938967136149,
-            760.9107981220657
-          ],
-          "area": 35.5,
-          "perimeter": 37.071067690849304,
-          "circularity": 0.32461458454665737,
-          "contrast": -0.2277777777777743,
-          "rejection": "contrast",
-          "distance_to_missing_center_px": 0.379
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "G",
-      "column": 25,
-      "predicted_x": 1105.801,
-      "predicted_y": 781.324,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 226,
-          "bbox": [
-            1103,
-            778,
-            7,
-            9
-          ],
-          "center": [
-            1106.5,
-            782.5
-          ],
-          "area": 29.0,
-          "perimeter": 35.65685415267944,
-          "circularity": 0.28663011151656503,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 1.368
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "G",
-      "column": 28,
-      "predicted_x": 1043.849,
-      "predicted_y": 781.387,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 229,
-          "bbox": [
-            1041,
-            778,
-            7,
-            9
-          ],
-          "center": [
-            1044.5,
-            782.5
-          ],
-          "area": 29.0,
-          "perimeter": 37.65685415267944,
-          "circularity": 0.2569921095202559,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 1.29
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "G",
-      "column": 29,
-      "predicted_x": 1023.198,
-      "predicted_y": 781.408,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 230,
-          "bbox": [
-            1021,
-            778,
-            7,
-            9
-          ],
-          "center": [
-            1024.5,
-            782.5
-          ],
-          "area": 29.5,
-          "perimeter": 35.899494767189026,
-          "circularity": 0.2876439254346802,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 1.7
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "G",
-      "column": 36,
-      "predicted_x": 878.642,
-      "predicted_y": 781.555,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 236,
-          "bbox": [
-            877,
-            778,
-            7,
-            12
-          ],
-          "center": [
-            880.5,
-            784.0
-          ],
-          "area": 28.5,
-          "perimeter": 46.870057106018066,
-          "circularity": 0.16302858484433902,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 3.071
+          "distance_to_missing_center_px": 9.382
         }
       ]
     },
@@ -13786,8 +13270,8 @@
       "bank": "lower",
       "row": "G",
       "column": 63,
-      "predicted_x": 321.068,
-      "predicted_y": 782.123,
+      "predicted_x": 321.222,
+      "predicted_y": 782.13,
       "nearby_radius_px": 10.0,
       "nearby_contour_count": 1,
       "nearby_contours": [
@@ -13808,247 +13292,7 @@
           "circularity": 0.6662308698336755,
           "contrast": 48.69230769230769,
           "rejection": null,
-          "distance_to_missing_center_px": 8.751
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "H",
-      "column": 24,
-      "predicted_x": 1126.471,
-      "predicted_y": 802.051,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 152,
-          "bbox": [
-            1123,
-            799,
-            7,
-            8
-          ],
-          "center": [
-            1126.0,
-            802.5
-          ],
-          "area": 42.0,
-          "perimeter": 26.0,
-          "circularity": 0.7807508369868126,
-          "contrast": -2.339285714285708,
-          "rejection": "contrast",
-          "distance_to_missing_center_px": 0.651
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "H",
-      "column": 25,
-      "predicted_x": 1105.82,
-      "predicted_y": 802.072,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 153,
-          "bbox": [
-            1103,
-            799,
-            7,
-            9
-          ],
-          "center": [
-            1106.5,
-            803.5
-          ],
-          "area": 23.5,
-          "perimeter": 39.899494767189026,
-          "circularity": 0.18549958121116256,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 1.582
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "H",
-      "column": 27,
-      "predicted_x": 1064.519,
-      "predicted_y": 802.114,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 155,
-          "bbox": [
-            1061,
-            799,
-            8,
-            8
-          ],
-          "center": [
-            1065.0,
-            803.0
-          ],
-          "area": 28.0,
-          "perimeter": 34.485281229019165,
-          "circularity": 0.29586960458203015,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 1.008
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "H",
-      "column": 29,
-      "predicted_x": 1023.217,
-      "predicted_y": 802.156,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 157,
-          "bbox": [
-            1021,
-            799,
-            7,
-            8
-          ],
-          "center": [
-            1024.5,
-            803.0
-          ],
-          "area": 24.5,
-          "perimeter": 35.899494767189026,
-          "circularity": 0.23889071773388695,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 1.536
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "H",
-      "column": 30,
-      "predicted_x": 1002.566,
-      "predicted_y": 802.177,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 158,
-          "bbox": [
-            1000,
-            799,
-            7,
-            8
-          ],
-          "center": [
-            1003.5,
-            803.0
-          ],
-          "area": 18.0,
-          "perimeter": 34.485281229019165,
-          "circularity": 0.19020188865987653,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 1.245
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "H",
-      "column": 31,
-      "predicted_x": 981.915,
-      "predicted_y": 802.198,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 210,
-          "bbox": [
-            979,
-            798,
-            8,
-            10
-          ],
-          "center": [
-            983.0,
-            803.0
-          ],
-          "area": 35.5,
-          "perimeter": 44.72792184352875,
-          "circularity": 0.22298763237757477,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 1.349
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "H",
-      "column": 32,
-      "predicted_x": 961.264,
-      "predicted_y": 802.219,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 211,
-          "bbox": [
-            959,
-            798,
-            7,
-            10
-          ],
-          "center": [
-            961.9101123595506,
-            802.1722846441947
-          ],
-          "area": 44.5,
-          "perimeter": 31.899494767189026,
-          "circularity": 0.5495437408349492,
-          "contrast": 2.5969696969697083,
-          "rejection": "contrast",
-          "distance_to_missing_center_px": 0.648
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "H",
-      "column": 55,
-      "predicted_x": 486.294,
-      "predicted_y": 802.703,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 181,
-          "bbox": [
-            480,
-            799,
-            7,
-            9
-          ],
-          "center": [
-            483.5,
-            803.5
-          ],
-          "area": 27.5,
-          "perimeter": 36.72792184352875,
-          "circularity": 0.25618272840654827,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 2.905
+          "distance_to_missing_center_px": 8.906
         }
       ]
     },
@@ -14056,8 +13300,8 @@
       "bank": "lower",
       "row": "H",
       "column": 63,
-      "predicted_x": 321.087,
-      "predicted_y": 802.871,
+      "predicted_x": 321.225,
+      "predicted_y": 802.878,
       "nearby_radius_px": 10.0,
       "nearby_contour_count": 1,
       "nearby_contours": [
@@ -14078,307 +13322,7 @@
           "circularity": 0.7535955056923024,
           "contrast": 48.593984962406026,
           "rejection": null,
-          "distance_to_missing_center_px": 9.067
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "I",
-      "column": 9,
-      "predicted_x": 1436.254,
-      "predicted_y": 822.484,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 109,
-          "bbox": [
-            1433,
-            819,
-            8,
-            8
-          ],
-          "center": [
-            1437.0,
-            823.0
-          ],
-          "area": 22.0,
-          "perimeter": 39.65685415267944,
-          "circularity": 0.17579075228078844,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 0.908
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "I",
-      "column": 24,
-      "predicted_x": 1126.49,
-      "predicted_y": 822.799,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 124,
-          "bbox": [
-            1123,
-            819,
-            7,
-            9
-          ],
-          "center": [
-            1126.5,
-            823.5
-          ],
-          "area": 32.0,
-          "perimeter": 37.31370830535889,
-          "circularity": 0.2888171765121814,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 0.701
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "I",
-      "column": 25,
-      "predicted_x": 1105.839,
-      "predicted_y": 822.82,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 125,
-          "bbox": [
-            1103,
-            819,
-            7,
-            9
-          ],
-          "center": [
-            1106.5,
-            823.5
-          ],
-          "area": 28.0,
-          "perimeter": 40.485281229019165,
-          "circularity": 0.21467109645867244,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 0.948
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "I",
-      "column": 26,
-      "predicted_x": 1085.188,
-      "predicted_y": 822.841,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 126,
-          "bbox": [
-            1082,
-            819,
-            7,
-            9
-          ],
-          "center": [
-            1085.5,
-            823.5
-          ],
-          "area": 31.0,
-          "perimeter": 38.485281229019165,
-          "circularity": 0.26301603647883853,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 0.729
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "I",
-      "column": 28,
-      "predicted_x": 1043.887,
-      "predicted_y": 822.883,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 128,
-          "bbox": [
-            1041,
-            819,
-            7,
-            9
-          ],
-          "center": [
-            1044.5,
-            823.5
-          ],
-          "area": 31.0,
-          "perimeter": 40.485281229019165,
-          "circularity": 0.2376715710792445,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 0.87
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "I",
-      "column": 29,
-      "predicted_x": 1023.236,
-      "predicted_y": 822.904,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 129,
-          "bbox": [
-            1021,
-            819,
-            7,
-            9
-          ],
-          "center": [
-            1024.5,
-            823.5
-          ],
-          "area": 25.0,
-          "perimeter": 39.31370830535889,
-          "circularity": 0.2032646472512654,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 1.398
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "I",
-      "column": 30,
-      "predicted_x": 1002.585,
-      "predicted_y": 822.925,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 130,
-          "bbox": [
-            1000,
-            819,
-            7,
-            9
-          ],
-          "center": [
-            1003.5,
-            823.5
-          ],
-          "area": 27.5,
-          "perimeter": 37.899494767189026,
-          "circularity": 0.24058897221853293,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 1.081
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "I",
-      "column": 32,
-      "predicted_x": 961.283,
-      "predicted_y": 822.967,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 132,
-          "bbox": [
-            959,
-            819,
-            7,
-            9
-          ],
-          "center": [
-            962.0321285140561,
-            822.5100401606426
-          ],
-          "area": 41.5,
-          "perimeter": 28.242640614509583,
-          "circularity": 0.6538036809250956,
-          "contrast": -2.5500000000000114,
-          "rejection": "contrast",
-          "distance_to_missing_center_px": 0.877
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "I",
-      "column": 33,
-      "predicted_x": 940.632,
-      "predicted_y": 822.988,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 133,
-          "bbox": [
-            938,
-            819,
-            8,
-            9
-          ],
-          "center": [
-            942.0,
-            823.5
-          ],
-          "area": 37.5,
-          "perimeter": 39.899494767189026,
-          "circularity": 0.2960099700178126,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 1.46
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "I",
-      "column": 62,
-      "predicted_x": 341.757,
-      "predicted_y": 823.598,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 98,
-          "bbox": [
-            331,
-            820,
-            6,
-            8
-          ],
-          "center": [
-            334.0,
-            824.0
-          ],
-          "area": 18.0,
-          "perimeter": 28.485281229019165,
-          "circularity": 0.27876699020308676,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 7.767
+          "distance_to_missing_center_px": 9.205
         }
       ]
     },
@@ -14386,8 +13330,8 @@
       "bank": "lower",
       "row": "I",
       "column": 63,
-      "predicted_x": 321.106,
-      "predicted_y": 823.619,
+      "predicted_x": 321.228,
+      "predicted_y": 823.626,
       "nearby_radius_px": 10.0,
       "nearby_contour_count": 1,
       "nearby_contours": [
@@ -14408,187 +13352,7 @@
           "circularity": 0.3582866960168581,
           "contrast": 70.63736263736263,
           "rejection": null,
-          "distance_to_missing_center_px": 8.735
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "J",
-      "column": 9,
-      "predicted_x": 1436.273,
-      "predicted_y": 843.232,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 75,
-          "bbox": [
-            1434,
-            839,
-            7,
-            9
-          ],
-          "center": [
-            1437.5,
-            843.5
-          ],
-          "area": 29.5,
-          "perimeter": 39.071067690849304,
-          "circularity": 0.2428406135044962,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 1.256
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "J",
-      "column": 27,
-      "predicted_x": 1064.557,
-      "predicted_y": 843.61,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 54,
-          "bbox": [
-            1061,
-            840,
-            8,
-            9
-          ],
-          "center": [
-            1064.8139534883721,
-            843.5891472868217
-          ],
-          "area": 43.0,
-          "perimeter": 28.485281229019165,
-          "circularity": 0.6659433654851518,
-          "contrast": 1.0757918552036188,
-          "rejection": "contrast",
-          "distance_to_missing_center_px": 0.258
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "J",
-      "column": 30,
-      "predicted_x": 1002.604,
-      "predicted_y": 843.673,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 57,
-          "bbox": [
-            1000,
-            840,
-            7,
-            9
-          ],
-          "center": [
-            1003.5,
-            844.5
-          ],
-          "area": 21.0,
-          "perimeter": 40.14213538169861,
-          "circularity": 0.16376768735631514,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 1.219
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "J",
-      "column": 55,
-      "predicted_x": 486.332,
-      "predicted_y": 844.199,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 20,
-          "bbox": [
-            480,
-            841,
-            6,
-            9
-          ],
-          "center": [
-            483.0,
-            845.5
-          ],
-          "area": 24.5,
-          "perimeter": 33.899494767189026,
-          "circularity": 0.26791035336871005,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 3.577
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "J",
-      "column": 59,
-      "predicted_x": 403.728,
-      "predicted_y": 844.283,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 24,
-          "bbox": [
-            394,
-            841,
-            7,
-            9
-          ],
-          "center": [
-            397.5,
-            845.5
-          ],
-          "area": 21.5,
-          "perimeter": 33.071067690849304,
-          "circularity": 0.24703124746294297,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 6.346
-        }
-      ]
-    },
-    {
-      "bank": "lower",
-      "row": "J",
-      "column": 60,
-      "predicted_x": 383.077,
-      "predicted_y": 844.304,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 25,
-          "bbox": [
-            373,
-            841,
-            7,
-            9
-          ],
-          "center": [
-            376.5,
-            845.5
-          ],
-          "area": 19.0,
-          "perimeter": 32.14213538169861,
-          "circularity": 0.23110748582617857,
-          "contrast": null,
-          "rejection": "circularity",
-          "distance_to_missing_center_px": 6.685
+          "distance_to_missing_center_px": 8.857
         }
       ]
     },
@@ -14596,8 +13360,8 @@
       "bank": "lower",
       "row": "J",
       "column": 63,
-      "predicted_x": 321.125,
-      "predicted_y": 844.367,
+      "predicted_x": 321.231,
+      "predicted_y": 844.373,
       "nearby_radius_px": 10.0,
       "nearby_contour_count": 1,
       "nearby_contours": [
@@ -14618,7 +13382,7 @@
           "circularity": 0.40984351364107824,
           "contrast": 54.30952380952381,
           "rejection": null,
-          "distance_to_missing_center_px": 8.823
+          "distance_to_missing_center_px": 8.929
         }
       ]
     }
@@ -14628,64 +13392,64 @@
     "banks": {
       "upper": {
         "projected_centres_px": [
-          -41.49872873144747,
-          -20.697414922196742,
-          -0.1506397177575902,
-          20.546369141175433,
-          41.0471340927227
+          -41.32276435827211,
+          -20.390284717585892,
+          -0.06808537957792125,
+          20.77081316069271,
+          41.258944558849954
         ],
         "candidate_counts": [
-          61,
-          60,
-          61,
-          63,
-          64
+          64,
+          64,
+          64,
+          67,
+          66
         ],
         "spacing_px": [
-          20.80131380925073,
-          20.546775204439154,
-          20.69700885893302,
-          20.500764951547268
+          20.932479640686218,
+          20.32219933800797,
+          20.838898540270634,
+          20.488131398157243
         ],
         "spacing_ratios": [
-          1.0087005487803424,
-          0.9963574231146437,
-          1.0036425768853563,
-          0.994126286765894
+          1.013016404608461,
+          0.9834822085344876,
+          1.0084875961963875,
+          0.9915124038036125
         ],
-        "median_spacing_px": 20.621892031686087,
-        "min_candidate_count": 60,
+        "median_spacing_px": 20.66351496921394,
+        "min_candidate_count": 64,
         "min_required_candidate_count": 21
       },
       "lower": {
         "projected_centres_px": [
-          -41.42640399346625,
-          -20.806609014837246,
-          0.17711506874570626,
-          20.71994405764149,
-          41.39943571528288
+          -41.478419825262215,
+          -21.03214502948485,
+          -0.15906975379500407,
+          20.679987512597467,
+          41.548526146680906
         ],
         "candidate_counts": [
-          62,
-          59,
-          55,
-          53,
-          57
+          63,
+          63,
+          63,
+          63,
+          63
         ],
         "spacing_px": [
-          20.619794978629006,
-          20.983724083582953,
-          20.542828988895785,
-          20.679491657641385
+          20.446274795777363,
+          20.873075275689846,
+          20.839057266392473,
+          20.86853863408344
         ],
         "spacing_ratios": [
-          0.9985545348630803,
-          1.0161785247474155,
-          0.9948273039105908,
-          1.0014454651369196
+          0.9804580846408392,
+          1.000924403578566,
+          0.9992931415236372,
+          1.000706858476363
         ],
-        "median_spacing_px": 20.649643318135197,
-        "min_candidate_count": 53,
+        "median_spacing_px": 20.853797950237954,
+        "min_candidate_count": 63,
         "min_required_candidate_count": 21
       }
     }

@@ -111,6 +111,58 @@ class HoleDetectorTests(unittest.TestCase):
         candidate_centres = sorted((round(item.x), round(item.y)) for item in candidates)
         self.assertEqual(candidate_centres, [(75, 75), (165, 75)])
 
+    def test_accepts_broken_ring_hole_from_metallic_contact(self) -> None:
+        image = np.full((60, 60, 3), 135, dtype=np.uint8)
+        # Draw a dark square/round aperture with a bright metallic contact
+        # breaking the bottom rim (C/U-shape), like H25/I25 in real photos.
+        cv2.rectangle(image, (26, 26), (33, 34), (10, 10, 10), -1)
+        cv2.rectangle(image, (28, 29), (31, 34), (210, 210, 210), -1)
+
+        diagnostics = {}
+        candidates = detect_hole_candidates(
+            image,
+            {"upper": (0, 0, 60, 60)},
+            diagnostics=diagnostics,
+        )
+
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(diagnostics["upper"]["filter_rejections"]["circularity"], 0)
+
+    def test_accepts_hole_when_bright_center_cancels_center_ring_mean(self) -> None:
+        image = np.full((60, 60, 3), 120, dtype=np.uint8)
+        # Dark aperture (1) with a bright metallic contact (240) in the centre
+        # whose mean with the dark rim matches the 120 background.
+        cv2.rectangle(image, (26, 26), (33, 33), (1, 1, 1), -1)
+        cv2.rectangle(image, (28, 28), (31, 31), (240, 240, 240), -1)
+
+        diagnostics = {}
+        candidates = detect_hole_candidates(
+            image,
+            {"upper": (0, 0, 60, 60)},
+            diagnostics=diagnostics,
+        )
+
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(diagnostics["upper"]["filter_rejections"]["contrast"], 0)
+
+    def test_rejects_thin_jagged_l_shape_noise(self) -> None:
+        image = np.full((60, 60, 3), 240, dtype=np.uint8)
+        # Thin 2px L-shape within max_diameter has low raw circularity and low solidity.
+        image[20:32, 20:22] = (20, 20, 20)
+        image[30:32, 20:32] = (20, 20, 20)
+
+        diagnostics = {}
+        candidates = detect_hole_candidates(
+            image,
+            {"upper": (0, 0, 60, 60)},
+            diagnostics=diagnostics,
+        )
+
+        self.assertEqual(len(candidates), 0)
+        self.assertGreaterEqual(
+            diagnostics["upper"]["filter_rejections"]["circularity"], 1
+        )
+
     def test_rejects_invalid_max_elongation(self) -> None:
         image = np.full((30, 30), 255, dtype=np.uint8)
         with self.assertRaises(ValueError):
