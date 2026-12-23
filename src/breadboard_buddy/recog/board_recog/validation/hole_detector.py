@@ -1,9 +1,10 @@
-"""OpenCV detector for high-contrast, approximately circular breadboard terminals.
+"""OpenCV detector for high-contrast breadboard terminal apertures.
 
 This is a traditional image-processing baseline, not a trained model. It
-searches broad terminal-bank regions for dark blobs and filters them by
-geometry and local contrast. Optional diagnostics explain why each contour
-was rejected and retain intermediate images for focused debugging.
+searches broad terminal-bank regions for dark features and filters them by
+size, elongation, contour compactness, and local contrast. Optional
+diagnostics explain why each contour was rejected and retain intermediate
+images for focused debugging.
 """
 
 from __future__ import annotations
@@ -73,17 +74,18 @@ def detect_hole_candidates(
     min_diameter: float = 3.0,
     max_diameter: float = 14.0,
     min_circularity: float = 0.30,
+    max_elongation: float = 3.0,
     min_contrast: float = 3.0,
     blackhat_kernel: int = 13,
     diagnostics: MutableMapping[str, Any] | None = None,
     debug_images: MutableMapping[str, dict[str, np.ndarray]] | None = None,
 ) -> list[HoleCandidate]:
-    """Detect high-contrast circular candidates inside supplied terminal-bank ROIs.
+    """Detect compact, high-contrast terminal candidates inside supplied ROIs.
 
-    regions maps bank names to image rectangles (x0, y0, x1, y1).
-    Image processing does not use predicted per-hole centres; the ROIs only
-    constrain the search to the terminal strips and exclude unrelated board
-    markings elsewhere in the image.
+    regions maps bank names to image rectangles (x0, y0, x1, y1). The
+    max_elongation limit accepts narrow rectangular contacts while excluding
+    very line-like contours. Image processing does not use predicted per-hole
+    centres; the ROIs only constrain the search to the terminal strips.
 
     When diagnostics is supplied, it is populated with threshold values,
     contour counts, rejection counts, and contour bounding boxes/metrics.
@@ -98,6 +100,8 @@ def detect_hole_candidates(
         raise ValueError("Hole diameter limits are invalid.")
     if not 0 <= min_circularity <= 1:
         raise ValueError("min_circularity must be between 0 and 1.")
+    if max_elongation < 1.0:
+        raise ValueError("max_elongation must be at least 1.0.")
 
     kernel = cv2.getStructuringElement(
         cv2.MORPH_ELLIPSE, (blackhat_kernel, blackhat_kernel)
@@ -115,6 +119,7 @@ def detect_hole_candidates(
             "roi": [x0, y0, x1, y1],
             "otsu_threshold": None,
             "threshold_used": None,
+            "max_elongation": float(max_elongation),
             "contour_count": 0,
             "filter_rejections": {
                 "area": 0,
@@ -180,8 +185,8 @@ def detect_hole_candidates(
             ):
                 rejection = "dimensions"
             else:
-                aspect_ratio = width / max(height, 1)
-                if not 0.55 <= aspect_ratio <= 1.8:
+                elongation = max(width, height) / min(width, height)
+                if elongation > max_elongation:
                     rejection = "aspect_ratio"
                 elif perimeter <= 0:
                     rejection = "perimeter"
