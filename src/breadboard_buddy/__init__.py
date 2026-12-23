@@ -1,0 +1,1 @@
+"""Breadboard Buddy application package."""
