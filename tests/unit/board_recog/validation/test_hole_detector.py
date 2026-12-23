@@ -84,6 +84,42 @@ class HoleDetectorTests(unittest.TestCase):
         self.assertLess(candidates[0].contrast, -3.0)
         self.assertEqual(diagnostics["upper"]["filter_rejections"]["contrast"], 0)
 
+    def test_accepts_elongated_terminal_contacts_in_both_directions(self) -> None:
+        image = np.full((150, 240, 3), 245, dtype=np.uint8)
+        cv2.ellipse(
+            image, (75, 75), (2, 5), 0, 0, 360,
+            (20, 20, 20), -1, cv2.LINE_AA,
+        )
+        cv2.ellipse(
+            image, (165, 75), (2, 5), 90, 0, 360,
+            (20, 20, 20), -1, cv2.LINE_AA,
+        )
+
+        diagnostics = {}
+        candidates = detect_hole_candidates(
+            image,
+            {"upper": (0, 0, 240, 150)},
+            diagnostics=diagnostics,
+        )
+
+        self.assertEqual(len(candidates), 2)
+        self.assertEqual(diagnostics["upper"]["filter_rejections"]["aspect_ratio"], 0)
+        self.assertEqual(
+            diagnostics["upper"]["max_elongation"],
+            3.0,
+        )
+        candidate_centres = sorted((round(item.x), round(item.y)) for item in candidates)
+        self.assertEqual(candidate_centres, [(75, 75), (165, 75)])
+
+    def test_rejects_invalid_max_elongation(self) -> None:
+        image = np.full((30, 30), 255, dtype=np.uint8)
+        with self.assertRaises(ValueError):
+            detect_hole_candidates(
+                image,
+                {"upper": (0, 0, 30, 30)},
+                max_elongation=0.9,
+            )
+
     def test_rejects_invalid_even_kernel_size(self) -> None:
         image = np.full((30, 30), 255, dtype=np.uint8)
         with self.assertRaises(ValueError):
