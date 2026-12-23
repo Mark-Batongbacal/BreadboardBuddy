@@ -5,46 +5,46 @@
   "image_height": 853,
   "columns": 63,
   "rows_per_bank": 5,
-  "candidate_count": 638,
-  "matched_count": 630,
-  "missing_count": 0,
-  "unmatched_candidate_count": 8,
+  "candidate_count": 642,
+  "matched_count": 629,
+  "missing_count": 1,
+  "unmatched_candidate_count": 13,
   "banks": {
     "upper": {
       "column_coefficients": [
-        -0.05526191205808429,
-        -4.661252558171847e-05,
-        67.48274371155779
+        -0.05526971375197501,
+        -3.3488784524110526e-05,
+        67.48545311872186
       ],
       "row_coefficients": [
-        0.00014986129128155958,
-        0.05826748035096709,
-        -18.155818887913828
+        0.00015077366442856565,
+        0.05827309722731795,
+        -18.161203120950027
       ],
-      "column_pitch_px": 18.09574514597266,
-      "row_pitch_px": 17.16227506520045,
-      "assigned_count": 315,
-      "coverage": 1.0,
-      "median_grid_fit_residual_px": 0.6211567910548577,
-      "p95_grid_fit_residual_px": 3.1927951188312313
+      "column_pitch_px": 18.093180642069644,
+      "row_pitch_px": 17.160607533739423,
+      "assigned_count": 314,
+      "coverage": 0.9968253968253968,
+      "median_grid_fit_residual_px": 0.6284927762942669,
+      "p95_grid_fit_residual_px": 3.2526701955650674
     },
     "lower": {
       "column_coefficients": [
-        -0.055319399775322055,
-        -0.00017234172587779484,
-        67.57322952804873
+        -0.05532470608043137,
+        -0.0002130163314162381,
+        67.59743095931111
       ],
       "row_coefficients": [
-        8.505034544091229e-05,
-        0.05861699808597748,
-        -25.238950009667267
+        8.490059864613224e-05,
+        0.05862415488038248,
+        -25.243848144332738
       ],
-      "column_pitch_px": 18.076941850344113,
-      "row_pitch_px": 17.060057761491727,
+      "column_pitch_px": 18.075227066146155,
+      "row_pitch_px": 17.058036751747924,
       "assigned_count": 315,
       "coverage": 1.0,
-      "median_grid_fit_residual_px": 0.8143554357907458,
-      "p95_grid_fit_residual_px": 3.075015528913967
+      "median_grid_fit_residual_px": 0.8405360793188013,
+      "p95_grid_fit_residual_px": 3.0982976998191023
     }
   },
   "interpretation": "Residuals measure agreement between candidates and the fitted grid. They are not independent ground-truth detection accuracy metrics."
