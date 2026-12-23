@@ -1,0 +1,58 @@
+import unittest
+
+import cv2
+import numpy as np
+
+from breadboard_buddy.recog.board_recog.validation.hole_detector import (
+    detect_hole_candidates,
+)
+
+
+class HoleDetectorTests(unittest.TestCase):
+    def test_detects_synthetic_terminal_holes_in_both_banks(self) -> None:
+        image = np.full((853, 1280, 3), 245, dtype=np.uint8)
+        regions = {
+            "upper": (70, 300, 1230, 400),
+            "lower": (70, 420, 1230, 520),
+        }
+
+        for bank, first_row_y in (("upper", 310), ("lower", 430)):
+            for row in range(5):
+                for column_index in range(63):
+                    x = 1218 - column_index * (1136 / 62)
+                    y = first_row_y + row * 20
+                    cv2.circle(
+                        image,
+                        (round(x), round(y)),
+                        4,
+                        (20, 20, 20),
+                        -1,
+                        cv2.LINE_AA,
+                    )
+
+        candidates = detect_hole_candidates(image, regions)
+        self.assertEqual(len(candidates), 630)
+        self.assertEqual(sum(item.bank == "upper" for item in candidates), 315)
+        self.assertEqual(sum(item.bank == "lower" for item in candidates), 315)
+
+    def test_ignores_long_horizontal_line_and_keeps_round_hole(self) -> None:
+        image = np.full((150, 400, 3), 245, dtype=np.uint8)
+        cv2.line(image, (20, 70), (380, 70), (20, 20, 20), 2)
+        cv2.circle(image, (100, 100), 4, (20, 20, 20), -1)
+        candidates = detect_hole_candidates(image, {"upper": (0, 0, 400, 150)})
+        self.assertEqual(len(candidates), 1)
+        self.assertAlmostEqual(candidates[0].x, 100, delta=1)
+        self.assertAlmostEqual(candidates[0].y, 100, delta=1)
+
+    def test_rejects_invalid_even_kernel_size(self) -> None:
+        image = np.full((30, 30), 255, dtype=np.uint8)
+        with self.assertRaises(ValueError):
+            detect_hole_candidates(
+                image,
+                {"upper": (0, 0, 30, 30)},
+                blackhat_kernel=4,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
