@@ -55,4 +55,6 @@ wandb/
 mlruns/
 runs/
 
-
+# Generated OpenCV validation outputs
+data/processed/board_recog/opencv_detection_overlay.png
+data/processed/board_recog/calibration_errors.csv
