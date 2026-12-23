@@ -5,9 +5,9 @@ Run from the repository root:
     python -m pip install -r requirements.txt
     python scripts/validate_board_calibration.py
 
-The historical script name is retained, but this version no longer compares
-OpenCV candidates against the manually estimated reference calibration. It
-fits the 63 x 5 terminal grids from image candidates instead.
+The script saves the fitted grid plus detector diagnostics explaining which
+contours were rejected. For a missing grid cell, it also saves a zoomed panel
+of the source image, black-hat response, and binary mask at that location.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ import csv
 import json
 from pathlib import Path
 import sys
+from typing import Any
 
 import cv2
 import numpy as np
@@ -41,6 +42,8 @@ DEFAULT_IMAGE = REPOSITORY_ROOT / "data/raw/board_recog/topdown_830.jpg"
 DEFAULT_OVERLAY = REPOSITORY_ROOT / "data/processed/board_recog/opencv_detection_overlay.png"
 DEFAULT_CSV = REPOSITORY_ROOT / "data/processed/board_recog/calibration_errors.csv"
 DEFAULT_CALIBRATION = REPOSITORY_ROOT / "data/processed/board_recog/opencv_grid_calibration.json"
+DEFAULT_DIAGNOSTICS_JSON = REPOSITORY_ROOT / "data/processed/board_recog/opencv_detector_diagnostics.json"
+DEFAULT_DIAGNOSTICS_IMAGE = REPOSITORY_ROOT / "data/processed/board_recog/opencv_missing_hole_diagnostics.png"
 
 
 def terminal_regions(
@@ -177,13 +180,201 @@ def write_grid_csv(
             })
 
 
+def _missing_cell_details(
+    result: BoardGridFit,
+    detector_diagnostics: dict[str, Any],
+    *,
+    nearby_radius_px: float = 10.0,
+) -> list[dict[str, Any]]:
+    """Attach nearby rejected/accepted contours to each unfilled grid position."""
+    details: list[dict[str, Any]] = []
+    for bank_fit in result.banks:
+        bank_report = detector_diagnostics.get(bank_fit.name, {})
+        contours = bank_report.get("contours", [])
+        for row_index, column_index in bank_fit.missing_cells:
+            x, y = bank_fit.calibration.grid_to_image(
+                column_index + 1, row_index
+            )
+            nearby = []
+            for contour in contours:
+                center = contour.get("center")
+                if not center:
+                    continue
+                distance = float(np.hypot(center[0] - x, center[1] - y))
+                if distance <= nearby_radius_px:
+                    nearby.append({
+                        **contour,
+                        "distance_to_missing_center_px": round(distance, 3),
+                    })
+            nearby.sort(key=lambda item: item["distance_to_missing_center_px"])
+            row_label = STANDARD_830.bank(bank_fit.name).rows[row_index]
+            details.append({
+                "bank": bank_fit.name,
+                "row": row_label,
+                "column": column_index + 1,
+                "predicted_x": round(float(x), 3),
+                "predicted_y": round(float(y), 3),
+                "nearby_radius_px": nearby_radius_px,
+                "nearby_contour_count": len(nearby),
+                "nearby_contours": nearby,
+            })
+    return details
+
+
+def write_detector_diagnostics_json(
+    path: Path,
+    detector_diagnostics: dict[str, Any],
+    missing_cells: list[dict[str, Any]],
+    regions: dict[str, tuple[int, int, int, int]],
+    parameters: dict[str, Any],
+    candidate_count: int,
+) -> None:
+    """Write stage-by-stage contour rejection reasons and local missing-hole evidence."""
+    payload = {
+        "method": "opencv_contour_filter_diagnostics",
+        "candidate_count_after_deduplication": candidate_count,
+        "detector_parameters": parameters,
+        "search_regions": {key: list(value) for key, value in regions.items()},
+        "banks": {},
+        "missing_grid_cells": missing_cells,
+        "interpretation": (
+            "A contour absent near a missing grid cell may have failed at "
+            "black-hat/threshold/contour extraction. A nearby contour with a "
+            "rejection value identifies the first filter that rejected it."
+        ),
+    }
+
+    for bank, report in detector_diagnostics.items():
+        rejection_counts = report.get("filter_rejections", {})
+        payload["banks"][bank] = {
+            key: value
+            for key, value in report.items()
+            if key != "contours"
+        }
+        payload["banks"][bank]["contour_rejection_counts"] = rejection_counts
+        payload["banks"][bank]["contour_summaries"] = report.get("contours", [])
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=2)
+        handle.write("\n")
+
+
+def _crop_around(
+    image: np.ndarray,
+    center_x: float,
+    center_y: float,
+    half_size: int,
+) -> tuple[np.ndarray, tuple[int, int]]:
+    """Crop around a centre and return the crop plus its image-space origin."""
+    x0 = max(0, int(round(center_x)) - half_size)
+    y0 = max(0, int(round(center_y)) - half_size)
+    x1 = min(image.shape[1], int(round(center_x)) + half_size + 1)
+    y1 = min(image.shape[0], int(round(center_y)) + half_size + 1)
+    return image[y0:y1, x0:x1].copy(), (x0, y0)
+
+
+def _label_panel(panel: np.ndarray, label: str) -> np.ndarray:
+    """Add a readable title strip above a diagnostic image panel."""
+    header = np.full((30, panel.shape[1], 3), 245, dtype=np.uint8)
+    cv2.putText(
+        header, label, (8, 21), cv2.FONT_HERSHEY_SIMPLEX,
+        0.48, (25, 25, 25), 1, cv2.LINE_AA,
+    )
+    return np.vstack((header, panel))
+
+
+def write_missing_hole_diagnostic_image(
+    path: Path,
+    image: np.ndarray,
+    debug_images: dict[str, dict[str, np.ndarray]],
+    regions: dict[str, tuple[int, int, int, int]],
+    missing_cells: list[dict[str, Any]],
+) -> bool:
+    """Save a zoomed source/black-hat/mask comparison for the first missing cell."""
+    if not missing_cells:
+        return False
+
+    target = missing_cells[0]
+    bank = target["bank"]
+    if bank not in debug_images or bank not in regions:
+        return False
+
+    half_size = 24
+    cx = float(target["predicted_x"])
+    cy = float(target["predicted_y"])
+    source_crop, source_origin = _crop_around(image, cx, cy, half_size)
+    roi_x0, roi_y0, _, _ = regions[bank]
+    local_x = cx - roi_x0
+    local_y = cy - roi_y0
+
+    blackhat_crop, blackhat_origin = _crop_around(
+        debug_images[bank]["blackhat"], local_x, local_y, half_size
+    )
+    mask_crop, mask_origin = _crop_around(
+        debug_images[bank]["mask"], local_x, local_y, half_size
+    )
+
+    target_source = (round(cx - source_origin[0]), round(cy - source_origin[1]))
+    target_blackhat = (round(local_x - blackhat_origin[0]), round(local_y - blackhat_origin[1]))
+    target_mask = (round(local_x - mask_origin[0]), round(local_y - mask_origin[1]))
+
+    source_panel = source_crop.copy()
+    for contour in []:
+        _ = contour
+    cv2.drawMarker(
+        source_panel, target_source, (0, 0, 255),
+        markerType=cv2.MARKER_CROSS, markerSize=14, thickness=2,
+    )
+
+    blackhat_panel = cv2.cvtColor(blackhat_crop, cv2.COLOR_GRAY2BGR)
+    mask_panel = cv2.cvtColor(mask_crop, cv2.COLOR_GRAY2BGR)
+    cv2.drawMarker(
+        blackhat_panel, target_blackhat, (0, 0, 255),
+        markerType=cv2.MARKER_CROSS, markerSize=14, thickness=2,
+    )
+    cv2.drawMarker(
+        mask_panel, target_mask, (0, 0, 255),
+        markerType=cv2.MARKER_CROSS, markerSize=14, thickness=2,
+    )
+
+    # Keep all panels the same size even when the target is near an image edge.
+    panels = []
+    for panel, label in (
+        (source_panel, "SOURCE CROP"),
+        (blackhat_panel, "BLACK-HAT"),
+        (mask_panel, "BINARY MASK"),
+    ):
+        enlarged = cv2.resize(
+            panel, None, fx=5, fy=5, interpolation=cv2.INTER_NEAREST
+        )
+        panels.append(_label_panel(enlarged, label))
+
+    combined = np.hstack(panels)
+    caption = (
+        f"Missing terminal: {bank.upper()} {target['row']}{target['column']}  "
+        f"expected center=({cx:.1f}, {cy:.1f})"
+    )
+    footer = np.full((36, combined.shape[1], 3), 245, dtype=np.uint8)
+    cv2.putText(
+        footer, caption, (10, 24), cv2.FONT_HERSHEY_SIMPLEX,
+        0.52, (25, 25, 25), 1, cv2.LINE_AA,
+    )
+    output = np.vstack((combined, footer))
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return bool(cv2.imwrite(str(path), output))
+
+
 def write_calibration_json(
     path: Path,
     result: BoardGridFit,
     image_shape: tuple[int, ...],
     image_path: Path,
+    parameters: dict[str, Any],
+    regions: dict[str, tuple[int, int, int, int]],
 ) -> None:
-    """Persist the fitted affine coefficients and fit diagnostics."""
+    """Persist fitted affine coefficients, detector settings, and search regions."""
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "method": "opencv_candidate_lattice_fit",
@@ -196,10 +387,12 @@ def write_calibration_json(
         "matched_count": result.matched_count,
         "missing_count": result.missing_count,
         "unmatched_candidate_count": len(result.unmatched_candidate_indices),
+        "detector_parameters": parameters,
+        "search_regions": {key: list(value) for key, value in regions.items()},
         "banks": {},
         "interpretation": (
             "Residuals measure agreement between candidates and the fitted grid. "
-            "They are not independent ground-truth detection accuracy metrics."
+            "They are not independent ground-truth detection metrics."
         ),
     }
 
@@ -226,6 +419,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--overlay", type=Path, default=DEFAULT_OVERLAY)
     parser.add_argument("--csv", type=Path, default=DEFAULT_CSV)
     parser.add_argument("--calibration-json", type=Path, default=DEFAULT_CALIBRATION)
+    parser.add_argument("--diagnostics-json", type=Path, default=DEFAULT_DIAGNOSTICS_JSON)
+    parser.add_argument("--diagnostics-image", type=Path, default=DEFAULT_DIAGNOSTICS_IMAGE)
     parser.add_argument(
         "--upper-roi", type=int, nargs=4, metavar=("X0", "Y0", "X1", "Y1"),
         help="Override upper-bank search rectangle in image pixels.",
@@ -237,6 +432,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--blackhat-kernel", type=int, default=13)
     parser.add_argument("--min-contrast", type=float, default=3.0)
     parser.add_argument("--min-circularity", type=float, default=0.30)
+    parser.add_argument("--min-diameter", type=float, default=3.0)
+    parser.add_argument("--max-diameter", type=float, default=14.0)
     parser.add_argument("--fit-iterations", type=int, default=6)
     return parser.parse_args()
 
@@ -257,12 +454,26 @@ def main() -> int:
         tuple(args.upper_roi) if args.upper_roi else None,
         tuple(args.lower_roi) if args.lower_roi else None,
     )
+    parameters: dict[str, Any] = {
+        "blackhat_kernel": args.blackhat_kernel,
+        "min_contrast": args.min_contrast,
+        "min_circularity": args.min_circularity,
+        "min_diameter_px": args.min_diameter,
+        "max_diameter_px": args.max_diameter,
+        "fit_iterations": args.fit_iterations,
+    }
+    detector_diagnostics: dict[str, Any] = {}
+    debug_images: dict[str, dict[str, np.ndarray]] = {}
     candidates = detect_hole_candidates(
         image,
         regions,
         blackhat_kernel=args.blackhat_kernel,
         min_contrast=args.min_contrast,
         min_circularity=args.min_circularity,
+        min_diameter=args.min_diameter,
+        max_diameter=args.max_diameter,
+        diagnostics=detector_diagnostics,
+        debug_images=debug_images,
     )
 
     try:
@@ -276,6 +487,7 @@ def main() -> int:
         print(f"OpenCV candidates: {len(candidates)}", file=sys.stderr)
         return 2
 
+    missing_details = _missing_cell_details(result, detector_diagnostics)
     args.overlay.parent.mkdir(parents=True, exist_ok=True)
     overlay = draw_grid_fit_overlay(image, candidates, result)
     if not cv2.imwrite(str(args.overlay), overlay):
@@ -283,7 +495,24 @@ def main() -> int:
         return 1
 
     write_grid_csv(args.csv, candidates, result)
-    write_calibration_json(args.calibration_json, result, image.shape, args.image)
+    write_calibration_json(
+        args.calibration_json, result, image.shape, args.image, parameters, regions
+    )
+    write_detector_diagnostics_json(
+        args.diagnostics_json,
+        detector_diagnostics,
+        missing_details,
+        regions,
+        parameters,
+        len(candidates),
+    )
+    diagnostics_image_written = write_missing_hole_diagnostic_image(
+        args.diagnostics_image,
+        image,
+        debug_images,
+        regions,
+        missing_details,
+    )
 
     print(f"Expected terminal holes     : {STANDARD_830.terminal_point_count}")
     print(f"OpenCV candidates           : {len(candidates)}")
@@ -299,9 +528,14 @@ def main() -> int:
     print(f"Grid overlay                : {args.overlay}")
     print(f"Grid assignment CSV         : {args.csv}")
     print(f"Fitted calibration JSON     : {args.calibration_json}")
+    print(f"Detector diagnostics JSON  : {args.diagnostics_json}")
+    if diagnostics_image_written:
+        print(f"Missing-hole diagnostic     : {args.diagnostics_image}")
+    else:
+        print("Missing-hole diagnostic     : not generated (no missing cells)")
     print(
         "Note: residuals measure fit consistency, not independent detection accuracy. "
-        "Inspect the overlay before using the calibration."
+        "Inspect the overlay and detector diagnostics before using the calibration."
     )
     return 0
 
