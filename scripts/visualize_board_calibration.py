@@ -21,6 +21,12 @@ import csv
 from pathlib import Path
 import sys
 
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+SRC_DIRECTORY = REPOSITORY_ROOT / "src"
+if str(SRC_DIRECTORY) not in sys.path:
+    # Make direct execution work without requiring a separate PYTHONPATH setup.
+    sys.path.insert(0, str(SRC_DIRECTORY))
+
 try:
     from PIL import Image, ImageDraw, ImageFont
 except ImportError as error:  # pragma: no cover - depends on local environment
@@ -32,7 +38,6 @@ except ImportError as error:  # pragma: no cover - depends on local environment
 from breadboard_buddy.recog.board_recog import NodeMapper
 
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_IMAGE = REPOSITORY_ROOT / "data/raw/board_recog/topdown_830.jpg"
 DEFAULT_OUTPUT = REPOSITORY_ROOT / "data/processed/board_recog/terminal_grid_overlay.png"
 DEFAULT_CSV = REPOSITORY_ROOT / "data/processed/board_recog/terminal_hole_centers.csv"
