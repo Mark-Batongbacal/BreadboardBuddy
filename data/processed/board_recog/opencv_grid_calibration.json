@@ -1,14 +1,14 @@
 {
   "method": "opencv_candidate_lattice_fit",
-  "source_image": "C:\\Users\\Mark\\Documents\\BreadBoardBuddy\\data\\raw\\board_recog\\topdown_830.jpg",
-  "image_width": 1280,
-  "image_height": 853,
+  "source_image": "C:\\Users\\Mark\\Documents\\BreadBoardBuddy\\data\\raw\\board_recog\\topdown_830.png",
+  "image_width": 1920,
+  "image_height": 1080,
   "columns": 63,
   "rows_per_bank": 5,
-  "candidate_count": 634,
-  "matched_count": 630,
-  "missing_count": 0,
-  "unmatched_candidate_count": 4,
+  "candidate_count": 528,
+  "matched_count": 516,
+  "missing_count": 114,
+  "unmatched_candidate_count": 12,
   "detector_parameters": {
     "blackhat_kernel": 13,
     "min_contrast": 3.0,
@@ -19,54 +19,54 @@
   },
   "search_regions": {
     "upper": [
-      75,
-      285,
-      1215,
-      395
+      77,
+      367,
+      1882,
+      529
     ],
     "lower": [
-      75,
-      415,
-      1215,
-      510
+      77,
+      529,
+      1882,
+      691
     ]
   },
   "banks": {
     "upper": {
       "column_coefficients": [
-        -0.055270128143228306,
-        -3.165733408627691e-05,
-        67.48514388990827
+        -0.039856134278503486,
+        -0.000255884985863708,
+        70.82589962835893
       ],
       "row_coefficients": [
-        0.00015058137197328822,
-        0.058278732469530484,
-        -18.162986495853527
+        4.3394966995219234e-05,
+        0.03971270031175629,
+        -14.89272112623506
       ],
-      "column_pitch_px": 18.093043233031203,
-      "row_pitch_px": 17.1589463532655,
-      "assigned_count": 315,
-      "coverage": 1.0,
-      "median_grid_fit_residual_px": 0.6267053214607687,
-      "p95_grid_fit_residual_px": 3.2489483402961032
+      "column_pitch_px": 25.090431641014916,
+      "row_pitch_px": 25.181556963694725,
+      "assigned_count": 261,
+      "coverage": 0.8285714285714286,
+      "median_grid_fit_residual_px": 1.3011238729785626,
+      "p95_grid_fit_residual_px": 6.73298012398306
     },
     "lower": {
       "column_coefficients": [
-        -0.05532723595682721,
-        -0.00022608543697616446,
-        67.60576041515644
+        -0.03963533851563236,
+        -9.818533702887766e-05,
+        70.55342194938474
       ],
       "row_coefficients": [
-        8.390138132729499e-05,
-        0.05862037532448563,
-        -25.24150025442144
+        0.00012952229428642398,
+        0.039462827699206234,
+        -21.711362513055658
       ],
-      "column_pitch_px": 18.074405049110098,
-      "row_pitch_px": 17.059157199110345,
-      "assigned_count": 315,
-      "coverage": 1.0,
-      "median_grid_fit_residual_px": 0.8373548965956928,
-      "p95_grid_fit_residual_px": 3.0689327513668876
+      "column_pitch_px": 25.230351355823196,
+      "row_pitch_px": 25.340586502557674,
+      "assigned_count": 255,
+      "coverage": 0.8095238095238095,
+      "median_grid_fit_residual_px": 0.8353256577665742,
+      "p95_grid_fit_residual_px": 5.265608658723778
     }
   },
   "interpretation": "Residuals measure agreement between candidates and the fitted grid. They are not independent ground-truth detection metrics."

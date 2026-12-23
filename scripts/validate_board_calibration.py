@@ -38,7 +38,7 @@ from breadboard_buddy.recog.board_recog.validation.hole_detector import (
 )
 
 
-DEFAULT_IMAGE = REPOSITORY_ROOT / "data/raw/board_recog/topdown_830.jpg"
+DEFAULT_IMAGE = REPOSITORY_ROOT / "data/raw/board_recog/topdown_830.png"
 DEFAULT_OVERLAY = REPOSITORY_ROOT / "data/processed/board_recog/opencv_detection_overlay.png"
 DEFAULT_CSV = REPOSITORY_ROOT / "data/processed/board_recog/calibration_errors.csv"
 DEFAULT_CALIBRATION = REPOSITORY_ROOT / "data/processed/board_recog/opencv_grid_calibration.json"
