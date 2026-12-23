@@ -2,7 +2,10 @@ import unittest
 
 import numpy as np
 
-from breadboard_buddy.recog.board_recog.validation.grid_fitter import fit_board_grid
+from breadboard_buddy.recog.board_recog.validation.grid_fitter import (
+    RowClusterQualityError,
+    fit_board_grid,
+)
 from breadboard_buddy.recog.board_recog.validation.hole_detector import HoleCandidate
 
 
@@ -86,6 +89,73 @@ class GridFitterTests(unittest.TestCase):
 
             self.assertGreaterEqual(bank_fit.coverage, 0.98)
             self.assertLess(bank_fit.p95_residual_px or 0.0, 2.0)
+            diagnostics = bank_fit.row_cluster_diagnostics
+            self.assertEqual(len(diagnostics.projected_centres_px), 5)
+            self.assertEqual(len(diagnostics.candidate_counts), 5)
+            self.assertTrue(
+                all(count >= diagnostics.min_required_candidate_count
+                    for count in diagnostics.candidate_counts)
+            )
+            self.assertEqual(len(diagnostics.spacing_px), 4)
+
+    def _row_pattern_candidates(self, lower_row_positions, lower_last_row_columns=range(1, 64)):
+        candidates = []
+        for bank, base_y in (("upper", 310.0), ("lower", 430.0)):
+            row_positions = (
+                [310.0 + row * 20.0 for row in range(5)]
+                if bank == "upper"
+                else list(lower_row_positions)
+            )
+            for row_index, y in enumerate(row_positions):
+                columns = (
+                    lower_last_row_columns
+                    if bank == "lower" and row_index == 4
+                    else range(1, 64)
+                )
+                for column in columns:
+                    candidates.append(
+                        HoleCandidate(
+                            x=1218.0 - (column - 1) * 18.32,
+                            y=float(y),
+                            radius=4.0,
+                            area=45.0,
+                            circularity=0.9,
+                            contrast=80.0,
+                            bank=bank,
+                        )
+                    )
+        return candidates
+
+    def test_rejects_row_cluster_with_insufficient_candidate_support(self):
+        candidates = self._row_pattern_candidates(
+            [430.0, 450.0, 470.0, 490.0, 510.0],
+            lower_last_row_columns=(1, 12, 23, 34, 45, 63),
+        )
+
+        with self.assertRaises(RowClusterQualityError) as context:
+            fit_board_grid(candidates)
+
+        error = context.exception
+        self.assertEqual(error.bank_name, "lower")
+        self.assertLess(error.diagnostics.min_candidate_count, 21)
+        self.assertIn("insufficient support", str(error))
+        self.assertIn("candidate counts=", str(error))
+        self.assertIn("spacing=[", str(error))
+
+    def test_rejects_inconsistent_row_spacing(self):
+        candidates = self._row_pattern_candidates(
+            [430.0, 450.0, 470.0, 490.0, 540.0],
+        )
+
+        with self.assertRaises(RowClusterQualityError) as context:
+            fit_board_grid(candidates)
+
+        error = context.exception
+        self.assertEqual(error.bank_name, "lower")
+        self.assertTrue(
+            any("spacing is inconsistent" in reason for reason in error.reasons)
+        )
+        self.assertGreater(max(error.diagnostics.spacing_ratios), 1.35)
 
     def test_requires_candidates_for_both_banks(self):
         candidates, _ = self._synthetic_candidates()
