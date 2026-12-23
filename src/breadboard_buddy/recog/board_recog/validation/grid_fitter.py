@@ -178,8 +178,23 @@ def _cluster_rows(values: np.ndarray, row_count: int) -> tuple[np.ndarray, np.nd
             f"At least {row_count * 3} candidates are required to fit {row_count} rows."
         )
 
-    quantiles = (np.arange(row_count, dtype=np.float64) + 0.5) / row_count
-    centres = np.quantile(values, quantiles)
+    # Initialize from the largest gaps in the sorted projected coordinates.
+    # Quantile initialization can place two centres inside a populous row and
+    # leave a sparse edge row without a centre (the exact failure seen on the
+    # lower bank of the second camera image).
+    ordered = np.sort(values)
+    gaps = np.diff(ordered)
+    split_count = row_count - 1
+    split_points = np.sort(
+        np.argpartition(gaps, -split_count)[-split_count:] + 1
+    )
+    segments = np.split(ordered, split_points)
+    if len(segments) != row_count or any(segment.size == 0 for segment in segments):
+        raise ValueError("Could not initialize the expected number of terminal rows.")
+    centres = np.asarray(
+        [np.median(segment) for segment in segments],
+        dtype=np.float64,
+    )
 
     for _ in range(50):
         labels = np.argmin(np.abs(values[:, None] - centres[None, :]), axis=1)
