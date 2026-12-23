@@ -1,4 +1,4 @@
-"""OpenCV detector for dark, approximately circular breadboard terminal holes.
+"""OpenCV detector for high-contrast, approximately circular breadboard terminals.
 
 This is a traditional image-processing baseline, not a trained model. It
 searches broad terminal-bank regions for dark blobs and filters them by
@@ -28,8 +28,12 @@ class HoleCandidate:
     bank: str
 
 
-def _dark_center_contrast(gray: np.ndarray, x: float, y: float, radius: float) -> float:
-    """Return surrounding-ring brightness minus centre brightness."""
+def _center_ring_contrast(gray: np.ndarray, x: float, y: float, radius: float) -> float:
+    """Return ring brightness minus centre brightness, preserving its polarity.
+
+    Positive values indicate a darker centre; negative values indicate a
+    brighter centre inside a darker ring.
+    """
     inner_radius = max(1.5, radius * 0.45)
     outer_radius = max(inner_radius + 1.0, radius * 1.35)
     x0 = max(0, int(np.floor(x - outer_radius - 1)))
@@ -74,7 +78,7 @@ def detect_hole_candidates(
     diagnostics: MutableMapping[str, Any] | None = None,
     debug_images: MutableMapping[str, dict[str, np.ndarray]] | None = None,
 ) -> list[HoleCandidate]:
-    """Detect dark circular candidates inside supplied terminal-bank ROIs.
+    """Detect high-contrast circular candidates inside supplied terminal-bank ROIs.
 
     regions maps bank names to image rectangles (x0, y0, x1, y1).
     Image processing does not use predicted per-hole centres; the ROIs only
@@ -134,7 +138,7 @@ def detect_hole_candidates(
             continue
 
         roi = gray[y0:y1, x0:x1]
-        # Black-hat morphology highlights small dark features on a brighter board.
+        # Black-hat morphology highlights small dark features/rims on a brighter board.
         blackhat = cv2.morphologyEx(roi, cv2.MORPH_BLACKHAT, kernel)
         otsu_threshold, _ = cv2.threshold(
             blackhat, 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU
@@ -193,10 +197,13 @@ def detect_hole_candidates(
                             center_x = x0 + moments["m10"] / moments["m00"]
                             center_y = y0 + moments["m01"] / moments["m00"]
                             radius = 0.25 * (width + height)
-                            contrast = _dark_center_contrast(
+                            contrast = _center_ring_contrast(
                                 gray, center_x, center_y, radius
                             )
-                            if contrast < min_contrast:
+                            # Breadboard contacts can have either a dark centre or
+                            # a reflective centre inside a dark aperture. Keep the
+                            # contrast magnitude gate but do not assume one polarity.
+                            if abs(contrast) < min_contrast:
                                 rejection = "contrast"
 
             contour_report: dict[str, Any] = {
@@ -236,7 +243,7 @@ def detect_hole_candidates(
             bank_candidates,
             key=lambda item: (
                 item[0].circularity,
-                item[0].contrast,
+                abs(item[0].contrast),
                 item[0].area,
             ),
             reverse=True,
