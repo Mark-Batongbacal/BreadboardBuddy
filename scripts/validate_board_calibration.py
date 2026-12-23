@@ -30,6 +30,7 @@ if str(SRC_DIRECTORY) not in sys.path:
 from breadboard_buddy.recog.board_recog import STANDARD_830
 from breadboard_buddy.recog.board_recog.validation.grid_fitter import (
     BoardGridFit,
+    RowClusterQualityError,
     fit_board_grid,
 )
 from breadboard_buddy.recog.board_recog.validation.hole_detector import (
@@ -232,8 +233,9 @@ def write_detector_diagnostics_json(
     regions: dict[str, tuple[int, int, int, int]],
     parameters: dict[str, Any],
     candidate_count: int,
+    fit_quality: dict[str, Any] | None = None,
 ) -> None:
-    """Write stage-by-stage contour rejection reasons and local missing-hole evidence."""
+    """Write detector evidence and optional grid-fit quality diagnostics."""
     payload = {
         "method": "opencv_contour_filter_diagnostics",
         "coordinate_frame": (
@@ -246,6 +248,7 @@ def write_detector_diagnostics_json(
         "search_regions": {key: list(value) for key, value in regions.items()},
         "banks": {},
         "missing_grid_cells": missing_cells,
+        "fit_quality": fit_quality or {"status": "not_run"},
         "interpretation": (
             "A contour absent near a missing grid cell may have failed at "
             "black-hat/threshold/contour extraction. A nearby contour with a "
@@ -457,6 +460,7 @@ def write_calibration_json(
             "coverage": bank_fit.coverage,
             "median_grid_fit_residual_px": bank_fit.median_residual_px,
             "p95_grid_fit_residual_px": bank_fit.p95_residual_px,
+            "row_cluster_diagnostics": bank_fit.row_cluster_diagnostics.to_dict(),
         }
 
     with path.open("w", encoding="utf-8") as handle:
@@ -552,6 +556,32 @@ def main() -> int:
             profile=STANDARD_830,
             max_iterations=args.fit_iterations,
         )
+    except RowClusterQualityError as error:
+        fit_quality = {
+            "status": "rejected",
+            "bank": error.bank_name,
+            "reasons": list(error.reasons),
+            "row_clusters": error.diagnostics.to_dict(),
+            "message": str(error),
+        }
+        write_detector_diagnostics_json(
+            args.diagnostics_json,
+            detector_diagnostics,
+            [],
+            regions,
+            parameters,
+            len(candidates),
+            fit_quality=fit_quality,
+        )
+        print(f"Grid fitting rejected: {error}", file=sys.stderr)
+        print(f"OpenCV candidates: {len(candidates)}", file=sys.stderr)
+        print(f"Fit diagnostics JSON: {args.diagnostics_json}", file=sys.stderr)
+        print(
+            "No new overlay, CSV, or calibration was written because the row "
+            "geometry failed its quality checks.",
+            file=sys.stderr,
+        )
+        return 2
     except ValueError as error:
         print(f"Grid fitting failed: {error}", file=sys.stderr)
         print(f"OpenCV candidates: {len(candidates)}", file=sys.stderr)
@@ -575,6 +605,13 @@ def main() -> int:
         regions,
         parameters,
         len(candidates),
+        fit_quality={
+            "status": "passed",
+            "banks": {
+                bank_fit.name: bank_fit.row_cluster_diagnostics.to_dict()
+                for bank_fit in result.banks
+            },
+        },
     )
     diagnostics_image_written = write_missing_hole_diagnostic_image(
         args.diagnostics_image,
@@ -599,6 +636,14 @@ def main() -> int:
             f"{bank_fit.name.title():<26}: {len(bank_fit.assignments):3d}/315 assigned, "
             f"median residual {bank_fit.median_residual_px:.2f} px, "
             f"p95 {bank_fit.p95_residual_px:.2f} px"
+        )
+        row_diag = bank_fit.row_cluster_diagnostics
+        centres = ", ".join(f"{value:.1f}" for value in row_diag.projected_centres_px)
+        counts = ", ".join(str(value) for value in row_diag.candidate_counts)
+        spacings = ", ".join(f"{value:.1f}" for value in row_diag.spacing_px)
+        print(
+            f"  Row clusters: centres=[{centres}] px; "
+            f"candidate counts=[{counts}]; spacing=[{spacings}] px"
         )
     print(f"Grid overlay                : {args.overlay}")
     print(f"Grid assignment CSV         : {args.csv}")
