@@ -63,6 +63,27 @@ class HoleDetectorTests(unittest.TestCase):
         self.assertAlmostEqual(candidates[0].x, 100, delta=1)
         self.assertAlmostEqual(candidates[0].y, 100, delta=1)
 
+    def test_accepts_bright_center_inside_dark_terminal_rim(self) -> None:
+        image = np.full((150, 200, 3), 245, dtype=np.uint8)
+        center = (100, 100)
+
+        # A reflective contact can make the centre brighter than its dark rim.
+        cv2.circle(image, center, 4, (20, 20, 20), -1, cv2.LINE_AA)
+        cv2.circle(image, center, 2, (230, 230, 230), -1, cv2.LINE_AA)
+
+        diagnostics = {}
+        candidates = detect_hole_candidates(
+            image,
+            {"upper": (0, 0, 200, 150)},
+            diagnostics=diagnostics,
+        )
+
+        self.assertEqual(len(candidates), 1)
+        self.assertAlmostEqual(candidates[0].x, 100, delta=1)
+        self.assertAlmostEqual(candidates[0].y, 100, delta=1)
+        self.assertLess(candidates[0].contrast, -3.0)
+        self.assertEqual(diagnostics["upper"]["filter_rejections"]["contrast"], 0)
+
     def test_rejects_invalid_even_kernel_size(self) -> None:
         image = np.full((30, 30), 255, dtype=np.uint8)
         with self.assertRaises(ValueError):
