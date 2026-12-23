@@ -55,6 +55,4 @@ wandb/
 mlruns/
 runs/
 
-# Generated board-calibration artifacts (keep the directory's .gitkeep)
-data/processed/board_recog/terminal_grid_overlay.png
-data/processed/board_recog/terminal_hole_centers.csv
+
