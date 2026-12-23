@@ -178,32 +178,50 @@ def _cluster_rows(values: np.ndarray, row_count: int) -> tuple[np.ndarray, np.nd
             f"At least {row_count * 3} candidates are required to fit {row_count} rows."
         )
 
-    # Initialize from the largest gaps in the sorted projected coordinates.
-    # Quantile initialization can place two centres inside a populous row and
-    # leave a sparse edge row without a centre (the exact failure seen on the
-    # lower bank of the second camera image).
-    ordered = np.sort(values)
-    gaps = np.diff(ordered)
-    split_count = row_count - 1
-    split_points = np.sort(
-        np.argpartition(gaps, -split_count)[-split_count:] + 1
-    )
-    segments = np.split(ordered, split_points)
-    if len(segments) != row_count or any(segment.size == 0 for segment in segments):
-        raise ValueError("Could not initialize the expected number of terminal rows.")
-    centres = np.asarray(
-        [np.median(segment) for segment in segments],
-        dtype=np.float64,
-    )
+    quantiles = (np.arange(row_count, dtype=np.float64) + 0.5) / row_count
+    centres = np.quantile(values, quantiles)
+    used_gap_fallback = False
 
     for _ in range(50):
         labels = np.argmin(np.abs(values[:, None] - centres[None, :]), axis=1)
         updated = centres.copy()
+        empty_rows = []
         for row_index in range(row_count):
             members = values[labels == row_index]
             if members.size == 0:
-                raise ValueError("Could not separate the terminal rows from candidates.")
-            updated[row_index] = np.median(members)
+                empty_rows.append(row_index)
+            else:
+                updated[row_index] = np.median(members)
+
+        if empty_rows:
+            if used_gap_fallback:
+                raise ValueError(
+                    "Could not separate the terminal rows from candidates, "
+                    "even after gap-based initialization."
+                )
+
+            # Quantiles are robust to scattered outliers when all rows are
+            # represented. If a sparse row receives no centre, recover by
+            # splitting at the largest projected-coordinate gaps.
+            ordered = np.sort(values)
+            gaps = np.diff(ordered)
+            split_count = row_count - 1
+            split_points = np.sort(
+                np.argpartition(gaps, -split_count)[-split_count:] + 1
+            )
+            segments = np.split(ordered, split_points)
+            if len(segments) != row_count or any(
+                segment.size == 0 for segment in segments
+            ):
+                raise ValueError(
+                    "Could not initialize the expected number of terminal rows."
+                )
+            centres = np.asarray(
+                [np.median(segment) for segment in segments],
+                dtype=np.float64,
+            )
+            used_gap_fallback = True
+            continue
         updated.sort()
         if np.max(np.abs(updated - centres)) < 1e-5:
             centres = updated
