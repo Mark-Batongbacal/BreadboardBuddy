@@ -320,8 +320,6 @@ def write_missing_hole_diagnostic_image(
     target_mask = (round(local_x - mask_origin[0]), round(local_y - mask_origin[1]))
 
     source_panel = source_crop.copy()
-    for contour in []:
-        _ = contour
     cv2.drawMarker(
         source_panel, target_source, (0, 0, 255),
         markerType=cv2.MARKER_CROSS, markerSize=14, thickness=2,
