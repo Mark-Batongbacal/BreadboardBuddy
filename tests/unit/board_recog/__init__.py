@@ -1,1 +1,0 @@
-"""Breadboard recognition unit tests."""

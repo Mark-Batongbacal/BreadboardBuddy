@@ -1,9 +1,8 @@
-"""Image-to-grid calibration for a fixed, top-down breadboard image.
+"""Image-to-grid calibration for the fixed top-down reference breadboard.
 
-This module deliberately does not detect a board or its holes. It fits an
-affine image-to-grid transform from manually identified hole-centre anchors.
-The upper and lower terminal banks are calibrated independently because the
-centre channel creates a large physical gap between rows E and F.
+The terminal banks are fitted independently because the centre channel
+separates them. Reference anchor coordinates are approximate, manually read
+from the 1280x853 reference image and must be validated with the overlay.
 """
 
 from __future__ import annotations
@@ -17,8 +16,8 @@ from typing import Sequence
 class GridAnchor:
     """A manually identified hole centre and its logical grid position.
 
-    column is 1-based (1–63 on the standard board); row_index is 0-based
-    within one terminal bank (A/F = 0 through E/J = 4).
+    column is 1-based (1–63); row_index is 0-based within a terminal bank
+    (A/F = 0 through E/J = 4).
     """
 
     image_x: float
@@ -168,23 +167,23 @@ class BoardCalibration:
 
     @classmethod
     def reference_topdown_830(cls) -> "BoardCalibration":
-        """Return a first-pass calibration for the top-down reference JPEG.
+        """First-pass calibration for the repository's 1280x853 JPEG.
 
-        The anchor coordinates are approximate manual measurements of the
-        four outer terminal-grid hole centres in the 1280x853 reference image.
-        Re-measure/refit these anchors before treating pixel coordinates as
-        production-accurate. This preset is not an automatic detector.
+        The numbered columns run right-to-left in this photograph: column 1
+        is on the right and column 63 is on the left. These corner coordinates
+        are approximate visual measurements, not precision calibration data.
+        Generate and inspect the overlay before relying on them for grading.
         """
         upper = (
-            GridAnchor(82.0, 310.0, 1, 0),
-            GridAnchor(1218.0, 310.0, 63, 0),
-            GridAnchor(82.0, 390.0, 1, 4),
-            GridAnchor(1218.0, 390.0, 63, 4),
+            GridAnchor(1218.0, 310.0, 1, 0),
+            GridAnchor(82.0, 310.0, 63, 0),
+            GridAnchor(1218.0, 390.0, 1, 4),
+            GridAnchor(82.0, 390.0, 63, 4),
         )
         lower = (
-            GridAnchor(82.0, 430.0, 1, 0),
-            GridAnchor(1218.0, 430.0, 63, 0),
-            GridAnchor(82.0, 510.0, 1, 4),
-            GridAnchor(1218.0, 510.0, 63, 4),
+            GridAnchor(1218.0, 430.0, 1, 0),
+            GridAnchor(82.0, 430.0, 63, 0),
+            GridAnchor(1218.0, 510.0, 1, 4),
+            GridAnchor(82.0, 510.0, 63, 4),
         )
         return cls.from_anchors(upper, lower, columns=63, rows_per_bank=5)

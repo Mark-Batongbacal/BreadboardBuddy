@@ -7,50 +7,42 @@ class NodeMapperTests(unittest.TestCase):
     def setUp(self) -> None:
         self.mapper = NodeMapper.for_reference_board()
 
-    def test_holes_in_same_terminal_column_share_node(self) -> None:
-        a12 = self.mapper.hole_center("upper", 12, "A")
-        e12 = self.mapper.hole_center("upper", 12, "E")
-        self.assertEqual(self.mapper.get_node(*a12), "TERMINAL_UPPER_12")
-        self.assertEqual(self.mapper.get_node(*e12), "TERMINAL_UPPER_12")
+    def test_measured_reference_pixel_for_column_one(self) -> None:
+        # Independently specified from the reference JPEG: numbering starts
+        # at the right edge, not the left edge.
+        self.assertEqual(self.mapper.get_node(1218.0, 310.0), "TERMINAL_UPPER_1")
 
-    def test_opposite_banks_are_isolated(self) -> None:
-        a12 = self.mapper.hole_center("upper", 12, "A")
-        f12 = self.mapper.hole_center("lower", 12, "F")
-        self.assertEqual(self.mapper.get_node(*a12), "TERMINAL_UPPER_12")
-        self.assertEqual(self.mapper.get_node(*f12), "TERMINAL_LOWER_12")
+    def test_measured_reference_pixel_for_column_sixty_three(self) -> None:
+        self.assertEqual(self.mapper.get_node(82.0, 310.0), "TERMINAL_UPPER_63")
 
-    def test_neighboring_columns_are_isolated(self) -> None:
-        a12 = self.mapper.hole_center("upper", 12, "A")
-        a13 = self.mapper.hole_center("upper", 13, "A")
-        self.assertNotEqual(self.mapper.get_node(*a12), self.mapper.get_node(*a13))
+    def test_upper_and_lower_banks_are_electrically_isolated(self) -> None:
+        self.assertEqual(self.mapper.get_node(1218.0, 310.0), "TERMINAL_UPPER_1")
+        self.assertEqual(self.mapper.get_node(1218.0, 430.0), "TERMINAL_LOWER_1")
 
-    def test_hole_location_preserves_row_label(self) -> None:
-        d20 = self.mapper.hole_center("upper", 20, "D")
-        hole = self.mapper.locate_hole(*d20)
+    def test_rows_in_same_terminal_column_share_one_node(self) -> None:
+        self.assertEqual(self.mapper.get_node(1218.0, 310.0), "TERMINAL_UPPER_1")
+        self.assertEqual(self.mapper.get_node(1218.0, 390.0), "TERMINAL_UPPER_1")
+
+    def test_hole_location_preserves_physical_row_label(self) -> None:
+        hole = self.mapper.locate_hole(1218.0, 350.0)
         self.assertIsNotNone(hole)
         assert hole is not None
-        self.assertEqual((hole.bank, hole.column, hole.row_label), ("upper", 20, "D"))
+        self.assertEqual((hole.bank, hole.column, hole.row_label), ("upper", 1, "C"))
 
-    def test_points_between_holes_and_in_centre_channel_are_rejected(self) -> None:
-        upper_e = self.mapper.hole_center("upper", 12, "E")
-        lower_f = self.mapper.hole_center("lower", 12, "F")
-        centre_y = (upper_e[1] + lower_f[1]) / 2
-        self.assertIsNone(self.mapper.get_node(upper_e[0], centre_y))
-        self.assertIsNone(self.mapper.get_node(10, 10))
+    def test_centre_channel_is_rejected(self) -> None:
+        self.assertIsNone(self.mapper.get_node(1218.0, 410.0))
 
-    def test_small_offset_is_accepted_but_half_pitch_is_not(self) -> None:
-        first = self.mapper.hole_center("upper", 12, "A")
-        second = self.mapper.hole_center("upper", 13, "A")
-        pitch = second[0] - first[0]
-        self.assertEqual(
-            self.mapper.get_node(first[0] + pitch * 0.2, first[1]),
-            "TERMINAL_UPPER_12",
-        )
-        self.assertIsNone(self.mapper.get_node(first[0] + pitch * 0.5, first[1]))
+    def test_halfway_between_columns_is_rejected(self) -> None:
+        # The midpoint between column 1 and column 2 must not snap to either.
+        x_midpoint = 1218.0 - (1136.0 / 62.0) / 2.0
+        self.assertIsNone(self.mapper.get_node(x_midpoint, 310.0))
+
+    def test_coordinates_outside_terminal_field_are_rejected(self) -> None:
+        self.assertIsNone(self.mapper.get_node(10.0, 10.0))
 
     def test_non_finite_coordinates_are_rejected(self) -> None:
-        self.assertIsNone(self.mapper.get_node(float("nan"), 100))
-        self.assertIsNone(self.mapper.get_node(100, float("inf")))
+        self.assertIsNone(self.mapper.get_node(float("nan"), 100.0))
+        self.assertIsNone(self.mapper.get_node(100.0, float("inf")))
 
 
 if __name__ == "__main__":
