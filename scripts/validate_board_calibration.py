@@ -265,13 +265,50 @@ def _crop_around(
     center_x: float,
     center_y: float,
     half_size: int,
+    *,
+    fill_value: int = 0,
 ) -> tuple[np.ndarray, tuple[int, int]]:
-    """Crop around a centre and return the crop plus its image-space origin."""
-    x0 = max(0, int(round(center_x)) - half_size)
-    y0 = max(0, int(round(center_y)) - half_size)
-    x1 = min(image.shape[1], int(round(center_x)) + half_size + 1)
-    y1 = min(image.shape[0], int(round(center_y)) + half_size + 1)
-    return image[y0:y1, x0:x1].copy(), (x0, y0)
+    """Return a fixed-size crop and its intended top-left image coordinate.
+
+    The requested crop is padded when it crosses an image or ROI boundary.
+    Keeping a constant size ensures source, black-hat, and mask panels can be
+    displayed side by side even when a missing hole is near an ROI edge.
+    """
+    center_x_int = int(round(center_x))
+    center_y_int = int(round(center_y))
+    target_x0 = center_x_int - half_size
+    target_y0 = center_y_int - half_size
+    target_x1 = center_x_int + half_size + 1
+    target_y1 = center_y_int + half_size + 1
+
+    source_x0 = max(0, target_x0)
+    source_y0 = max(0, target_y0)
+    source_x1 = min(image.shape[1], target_x1)
+    source_y1 = min(image.shape[0], target_y1)
+    crop = image[source_y0:source_y1, source_x0:source_x1].copy()
+
+    pad_left = source_x0 - target_x0
+    pad_top = source_y0 - target_y0
+    pad_right = target_x1 - source_x1
+    pad_bottom = target_y1 - source_y1
+    if any(value > 0 for value in (pad_left, pad_top, pad_right, pad_bottom)):
+        crop = cv2.copyMakeBorder(
+            crop,
+            pad_top,
+            pad_bottom,
+            pad_left,
+            pad_right,
+            cv2.BORDER_CONSTANT,
+            value=fill_value,
+        )
+
+    expected_size = 2 * half_size + 1
+    if crop.shape[0] != expected_size or crop.shape[1] != expected_size:
+        raise RuntimeError(
+            f"Diagnostic crop has unexpected shape {crop.shape}; "
+            f"expected {expected_size}x{expected_size}."
+        )
+    return crop, (target_x0, target_y0)
 
 
 def _label_panel(panel: np.ndarray, label: str) -> np.ndarray:
@@ -303,7 +340,9 @@ def write_missing_hole_diagnostic_image(
     half_size = 24
     cx = float(target["predicted_x"])
     cy = float(target["predicted_y"])
-    source_crop, source_origin = _crop_around(image, cx, cy, half_size)
+    source_crop, source_origin = _crop_around(
+        image, cx, cy, half_size, fill_value=255
+    )
     roi_x0, roi_y0, _, _ = regions[bank]
     local_x = cx - roi_x0
     local_y = cy - roi_y0
