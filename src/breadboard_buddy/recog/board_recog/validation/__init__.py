@@ -1,4 +1,4 @@
-"OpenCV-based validation tools for breadboard geometry."""
+"""OpenCV-based validation tools for breadboard geometry."""
 
 from .calibration_metrics import CalibrationMetrics, calculate_metrics
 from .coordinate_matcher import MatchReport, match_hole_candidates
