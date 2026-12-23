@@ -1,6 +1,6 @@
 {
   "method": "opencv_contour_filter_diagnostics",
-  "candidate_count_after_deduplication": 632,
+  "candidate_count_after_deduplication": 634,
   "detector_parameters": {
     "blackhat_kernel": 13,
     "min_contrast": 3.0,
@@ -41,11 +41,11 @@
         "perimeter": 0,
         "circularity": 10,
         "zero_moments": 0,
-        "contrast": 2,
+        "contrast": 0,
         "duplicates": 0
       },
-      "accepted_before_deduplication": 314,
-      "accepted_after_deduplication": 314,
+      "accepted_before_deduplication": 316,
+      "accepted_after_deduplication": 316,
       "contour_rejection_counts": {
         "area": 16,
         "dimensions": 0,
@@ -53,7 +53,7 @@
         "perimeter": 0,
         "circularity": 10,
         "zero_moments": 0,
-        "contrast": 2,
+        "contrast": 0,
         "duplicates": 0
       },
       "contour_summaries": [
@@ -325,7 +325,7 @@
           "perimeter": 19.41421353816986,
           "circularity": 0.8168387726383408,
           "contrast": -11.916666666666671,
-          "rejection": "contrast"
+          "rejection": null
         },
         {
           "contour_index": 15,
@@ -5977,7 +5977,7 @@
           "perimeter": 24.727921843528748,
           "circularity": 0.750114377460519,
           "contrast": -20.698275862068954,
-          "rejection": "contrast"
+          "rejection": null
         },
         {
           "contour_index": 329,
@@ -12425,37 +12425,6 @@
       ]
     }
   },
-  "missing_grid_cells": [
-    {
-      "bank": "upper",
-      "row": "E",
-      "column": 59,
-      "predicted_x": 153.299,
-      "predicted_y": 379.905,
-      "nearby_radius_px": 10.0,
-      "nearby_contour_count": 1,
-      "nearby_contours": [
-        {
-          "contour_index": 14,
-          "bbox": [
-            151,
-            377,
-            6,
-            6
-          ],
-          "center": [
-            153.54421768707482,
-            379.4557823129252
-          ],
-          "area": 24.5,
-          "perimeter": 19.41421353816986,
-          "circularity": 0.8168387726383408,
-          "contrast": -11.916666666666671,
-          "rejection": "contrast",
-          "distance_to_missing_center_px": 0.512
-        }
-      ]
-    }
-  ],
+  "missing_grid_cells": [],
   "interpretation": "A contour absent near a missing grid cell may have failed at black-hat/threshold/contour extraction. A nearby contour with a rejection value identifies the first filter that rejected it."
 }

@@ -5,10 +5,10 @@
   "image_height": 853,
   "columns": 63,
   "rows_per_bank": 5,
-  "candidate_count": 632,
-  "matched_count": 629,
-  "missing_count": 1,
-  "unmatched_candidate_count": 3,
+  "candidate_count": 634,
+  "matched_count": 630,
+  "missing_count": 0,
+  "unmatched_candidate_count": 4,
   "detector_parameters": {
     "blackhat_kernel": 13,
     "min_contrast": 3.0,
@@ -34,21 +34,21 @@
   "banks": {
     "upper": {
       "column_coefficients": [
-        -0.05526989587575857,
-        -3.4434309776620875e-05,
-        67.48591776101576
+        -0.055270128143228306,
+        -3.165733408627691e-05,
+        67.48514388990827
       ],
       "row_coefficients": [
-        0.0001510303212014446,
-        0.058273364859935485,
-        -18.161490682259878
+        0.00015058137197328822,
+        0.058278732469530484,
+        -18.162986495853527
       ],
-      "column_pitch_px": 18.093122078016567,
-      "row_pitch_px": 17.16052970688202,
-      "assigned_count": 314,
-      "coverage": 0.9968253968253968,
-      "median_grid_fit_residual_px": 0.6285411511345534,
-      "p95_grid_fit_residual_px": 3.2541533879554683
+      "column_pitch_px": 18.093043233031203,
+      "row_pitch_px": 17.1589463532655,
+      "assigned_count": 315,
+      "coverage": 1.0,
+      "median_grid_fit_residual_px": 0.6267053214607687,
+      "p95_grid_fit_residual_px": 3.2489483402961032
     },
     "lower": {
       "column_coefficients": [
