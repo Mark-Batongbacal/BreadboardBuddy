@@ -36,6 +36,9 @@ from breadboard_buddy.recog.board_recog.validation.hole_detector import (
     HoleCandidate,
     detect_hole_candidates,
 )
+from breadboard_buddy.recog.board_recog.validation.image_orientation import (
+    normalize_board_orientation,
+)
 
 
 DEFAULT_IMAGE = REPOSITORY_ROOT / "data/raw/board_recog/topdown_830.png"
@@ -53,9 +56,10 @@ def terminal_regions(
 ) -> dict[str, tuple[int, int, int, int]]:
     """Return coarse search strips without consulting a pixel calibration.
 
-    The defaults fit the composition of topdown_830.jpg. They are broad
+    The defaults fit the composition of topdown_830.png. They are broad
     terminal-bank regions, not per-hole windows or expected coordinates.
-    Other camera views can override them with --upper-roi/--lower-roi.
+    ROI overrides are expressed in source-image pixels and are transformed
+    automatically when --rotate-180 is enabled.
     """
     height, width = image_shape[:2]
     return {
@@ -232,6 +236,11 @@ def write_detector_diagnostics_json(
     """Write stage-by-stage contour rejection reasons and local missing-hole evidence."""
     payload = {
         "method": "opencv_contour_filter_diagnostics",
+        "coordinate_frame": (
+            "source image rotated 180 degrees before processing"
+            if parameters.get("input_rotation_degrees") == 180
+            else "source image"
+        ),
         "candidate_count_after_deduplication": candidate_count,
         "detector_parameters": parameters,
         "search_regions": {key: list(value) for key, value in regions.items()},
@@ -416,6 +425,11 @@ def write_calibration_json(
     payload = {
         "method": "opencv_candidate_lattice_fit",
         "source_image": str(image_path),
+        "coordinate_frame": (
+            "source image rotated 180 degrees before processing"
+            if parameters.get("input_rotation_degrees") == 180
+            else "source image"
+        ),
         "image_width": int(image_shape[1]),
         "image_height": int(image_shape[0]),
         "columns": STANDARD_830.columns,
@@ -460,15 +474,26 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--diagnostics-image", type=Path, default=DEFAULT_DIAGNOSTICS_IMAGE)
     parser.add_argument(
         "--upper-roi", type=int, nargs=4, metavar=("X0", "Y0", "X1", "Y1"),
-        help="Override upper-bank search rectangle in image pixels.",
+        help="Override source-image upper-bank search rectangle in pixels.",
     )
     parser.add_argument(
         "--lower-roi", type=int, nargs=4, metavar=("X0", "Y0", "X1", "Y1"),
-        help="Override lower-bank search rectangle in image pixels.",
+        help="Override source-image lower-bank search rectangle in pixels.",
+    )
+    parser.add_argument(
+        "--rotate-180",
+        action="store_true",
+        help="Rotate the input 180 degrees and swap/transform the bank ROIs.",
     )
     parser.add_argument("--blackhat-kernel", type=int, default=13)
     parser.add_argument("--min-contrast", type=float, default=3.0)
     parser.add_argument("--min-circularity", type=float, default=0.30)
+    parser.add_argument(
+        "--max-elongation",
+        type=float,
+        default=3.0,
+        help="Maximum long-side/short-side contour ratio for a terminal candidate.",
+    )
     parser.add_argument("--min-diameter", type=float, default=3.0)
     parser.add_argument("--max-diameter", type=float, default=14.0)
     parser.add_argument("--fit-iterations", type=int, default=6)
@@ -481,23 +506,30 @@ def main() -> int:
         print(f"Image not found: {args.image}", file=sys.stderr)
         return 1
 
-    image = cv2.imread(str(args.image), cv2.IMREAD_COLOR)
-    if image is None:
+    source_image = cv2.imread(str(args.image), cv2.IMREAD_COLOR)
+    if source_image is None:
         print(f"OpenCV could not decode image: {args.image}", file=sys.stderr)
         return 1
 
-    regions = terminal_regions(
-        image.shape,
+    source_regions = terminal_regions(
+        source_image.shape,
         tuple(args.upper_roi) if args.upper_roi else None,
         tuple(args.lower_roi) if args.lower_roi else None,
+    )
+    image, regions = normalize_board_orientation(
+        source_image,
+        source_regions,
+        rotate_180=args.rotate_180,
     )
     parameters: dict[str, Any] = {
         "blackhat_kernel": args.blackhat_kernel,
         "min_contrast": args.min_contrast,
         "min_circularity": args.min_circularity,
+        "max_elongation": args.max_elongation,
         "min_diameter_px": args.min_diameter,
         "max_diameter_px": args.max_diameter,
         "fit_iterations": args.fit_iterations,
+        "input_rotation_degrees": 180 if args.rotate_180 else 0,
     }
     detector_diagnostics: dict[str, Any] = {}
     debug_images: dict[str, dict[str, np.ndarray]] = {}
@@ -507,6 +539,7 @@ def main() -> int:
         blackhat_kernel=args.blackhat_kernel,
         min_contrast=args.min_contrast,
         min_circularity=args.min_circularity,
+        max_elongation=args.max_elongation,
         min_diameter=args.min_diameter,
         max_diameter=args.max_diameter,
         diagnostics=detector_diagnostics,
@@ -551,6 +584,8 @@ def main() -> int:
         missing_details,
     )
 
+    print(f"Input rotation              : {parameters['input_rotation_degrees']} degrees")
+    print("Coordinate frame            : normalized processing image")
     print(f"Expected terminal holes     : {STANDARD_830.terminal_point_count}")
     print(f"OpenCV candidates           : {len(candidates)}")
     print(f"Assigned to fitted grid     : {result.matched_count}")
