@@ -82,3 +82,55 @@ B/G = 1, and so on). Fit the two banks independently:
 The affine transform handles translation, rotation, scale, and skew. It does
 not model lens distortion or strong perspective; those belong in a later
 camera-calibration / board-detection stage.
+
+
+## OpenCV hole-detection validation
+
+The calibration overlay above is a visualization of predicted positions. It is
+not a detector. To check the grid against image evidence, run the separate
+OpenCV validation pipeline:
+
+    python -m pip install -r requirements.txt
+    python scripts/validate_board_calibration.py
+
+The validation script performs these steps:
+
+1. Builds broad upper/lower terminal-bank regions from the current board
+   calibration. These are search regions, not individual hole windows.
+2. Uses OpenCV black-hat morphology and contour filtering to find dark,
+   approximately circular image features inside those regions.
+3. Filters candidates by diameter, aspect ratio, circularity, and local
+   centre-to-surrounding-ring contrast.
+4. Matches image-derived candidates to predicted grid holes one-to-one.
+5. Reports missed holes, extra candidates, detection rate, and centre error.
+
+Outputs are written to:
+
+- `data/processed/board_recog/opencv_detection_overlay.png`: orange predicted
+  centres, green image-detected centres, cyan displacement lines, red missed
+  predictions, and magenta unmatched candidates.
+- `data/processed/board_recog/calibration_errors.csv`: one row per match,
+  missed prediction, or extra candidate, including pixel error when matched.
+
+The candidate detector does not use the predicted centre of each hole. It
+searches the entire terminal-bank ROI and finds dark blobs from image pixels.
+The predicted grid is used only afterward for one-to-one association and error
+measurement. The current affine calibration still determines the broad search
+regions, so a substantially incorrect board ROI can exclude actual holes.
+
+This first OpenCV implementation is a classical image-processing baseline,
+not a trained detector. Its thresholds may need adjustment for this image's
+lighting, hole appearance, and print marks. A high match rate on a synthetic
+test image verifies the code path, not real-photo accuracy. Review the
+OpenCV overlay and CSV from the reference JPEG before treating the calibration
+as validated or using it for camera placement guidance.
+
+Useful tuning options:
+
+    python scripts/validate_board_calibration.py --blackhat-kernel 15
+    python scripts/validate_board_calibration.py --min-contrast 5
+    python scripts/validate_board_calibration.py --min-circularity 0.4
+    python scripts/validate_board_calibration.py --max-distance 7
+
+The maximum match distance should remain below half the terminal-hole pitch
+to prevent a detection from being assigned to a neighbouring hole.
