@@ -132,7 +132,6 @@ def generate_overlay(
                     })
                     count += 1
 
-    output_path.save if False else None
     image.save(output_path)
     return count
 
