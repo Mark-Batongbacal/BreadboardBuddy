@@ -10,7 +10,7 @@ from breadboard_buddy.recog.board_recog.validation.image_orientation import (
 
 class ImageOrientationTests(unittest.TestCase):
     def test_rotates_image_and_swaps_terminal_bank_regions(self) -> None:
-        image = np.arange(100 * 200, dtype=np.uint32).reshape(100, 200)
+        image = np.arange(100 * 200, dtype=np.uint8).reshape(100, 200)
         source_regions = {
             "upper": (10, 10, 90, 40),
             "lower": (20, 60, 180, 95),
