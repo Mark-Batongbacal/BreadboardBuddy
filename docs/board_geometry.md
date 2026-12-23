@@ -56,7 +56,7 @@ terminal bank; do not draw individual hole windows.
 
 ### Generated outputs
 
-The command writes three review artefacts under
+The command writes five review artefacts under
 data/processed/board_recog/:
 
 - opencv_detection_overlay.png — orange fitted grid centres, green detected
@@ -66,10 +66,43 @@ data/processed/board_recog/:
   its bank/row/column/node ID, fitted position, detected position when
   assigned, and residual; unmatched candidates are listed separately.
 - opencv_grid_calibration.json — affine coefficients for both banks,
-  estimated pixel pitches, coverage, and fit-residual summaries.
+  estimated pixel pitches, coverage, fit-residual summaries, detector
+  parameters, and search regions.
+- opencv_detector_diagnostics.json — contour counts, Otsu/effective threshold
+  values, rejection counts for area/dimensions/aspect/circularity/contrast,
+  and individual contour bounding boxes and measurements.
+- opencv_missing_hole_diagnostics.png — a magnified comparison of the source
+  crop, black-hat response, and binary threshold mask around the first
+  unfilled grid position.
 
 These generated outputs are intentionally not excluded by .gitignore, so
 they can be committed and reviewed alongside code changes.
+
+### Reading detector diagnostics
+
+The detector applies filters in this order:
+
+1. Contour area.
+2. Bounding-box width/height.
+3. Aspect ratio.
+4. Perimeter and circularity.
+5. Contour moments.
+6. Local centre-to-surrounding-ring contrast.
+7. Duplicate suppression.
+
+A contour's diagnostics record contains the first rejection reason. For
+example, rejection=contrast means the contour passed the earlier geometry
+checks but failed the local contrast threshold. If there is no contour near
+a missing grid position, inspect the black-hat and binary-mask panels:
+the feature may not have become a contour at all, which points to morphology
+or thresholding rather than a later shape filter.
+
+The CLI exposes all current detector thresholds:
+
+    python scripts/validate_board_calibration.py --blackhat-kernel 13 --min-contrast 3 --min-circularity 0.30 --min-diameter 3 --max-diameter 14
+
+The calibration JSON records the effective detector parameters and ROI
+coordinates used for each run. This makes comparisons reproducible.
 
 ### Reading the fit results correctly
 
@@ -94,15 +127,6 @@ orientation (column 1 on the right), mild rotation/skew, and approximately
 affine geometry. It is not yet a general perspective rectifier or lens
 distortion corrector. A future camera pipeline will need board localization
 and potentially a homography before this stage.
-
-Useful detector options:
-
-    python scripts/validate_board_calibration.py --blackhat-kernel 15
-    python scripts/validate_board_calibration.py --min-contrast 5
-    python scripts/validate_board_calibration.py --min-circularity 0.4
-
-For images where the default search strips do not cover the banks, pass
---upper-roi and --lower-roi as described above.
 
 ## Manual calibration fallback
 
