@@ -1,0 +1,36 @@
+{
+  "status": "pending_manual_verification",
+  "source_image": "C:\\Users\\Mark\\Documents\\BreadBoardBuddy\\data\\raw\\board_recog\\topdown_830.jpg",
+  "ground_truth_file": "C:\\Users\\Mark\\Documents\\BreadBoardBuddy\\data\\annotations\\board_recog\\topdown_830_ground_truth.json",
+  "guide_overlay": "C:\\Users\\Mark\\Documents\\BreadBoardBuddy\\data\\processed\\board_recog\\ground_truth_verification_overlay.png",
+  "coordinate_frame": "source image rotated 180 degrees before processing",
+  "ground_truth_total": 630,
+  "verified_count": 0,
+  "unverified_count": 630,
+  "candidate_count": 640,
+  "max_distance_px": 8.0,
+  "metrics": {
+    "overall": {
+      "detection": {
+        "ground_truth_count": 0,
+        "candidate_count": 640,
+        "true_positives": null,
+        "false_positives": null,
+        "false_negatives": null,
+        "precision": null,
+        "recall": null,
+        "f1_score": null
+      },
+      "localization": {
+        "mean_error_px": null,
+        "median_error_px": null,
+        "p95_error_px": null,
+        "max_error_px": null
+      }
+    },
+    "per_bank": {},
+    "per_row": {}
+  },
+  "message": "No independent manually verified ground truth exists yet. Quantitative precision, recall, F1, and localization metrics are withheld until holes are manually verified.",
+  "annotation_workflow": "Run: python scripts/audit_hole_ground_truth.py --annotate-gui to verify holes in zoomed crops, then re-run without --annotate-gui."
+}

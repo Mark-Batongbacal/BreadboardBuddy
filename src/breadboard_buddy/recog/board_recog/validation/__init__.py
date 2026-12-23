@@ -10,19 +10,43 @@ from .grid_fitter import (
     RowClusterQualityError,
     fit_board_grid,
 )
+from .ground_truth_audit import (
+    AuditMatch,
+    AuditReport,
+    GroundTruthDataset,
+    GroundTruthHole,
+    audit_candidates_against_ground_truth,
+    create_empty_ground_truth_template,
+    draw_annotation_guide_overlay,
+    draw_audit_overlay,
+    load_ground_truth,
+    optimal_one_to_one_assignment,
+    save_ground_truth,
+)
 from .hole_detector import HoleCandidate, detect_hole_candidates
 
 __all__ = [
+    "AuditMatch",
+    "AuditReport",
     "BankGridFit",
     "BoardGridFit",
     "CalibrationMetrics",
     "GridAssignment",
+    "GroundTruthDataset",
+    "GroundTruthHole",
     "HoleCandidate",
     "MatchReport",
     "RowClusterDiagnostics",
     "RowClusterQualityError",
+    "audit_candidates_against_ground_truth",
     "calculate_metrics",
+    "create_empty_ground_truth_template",
     "detect_hole_candidates",
+    "draw_annotation_guide_overlay",
+    "draw_audit_overlay",
     "fit_board_grid",
+    "load_ground_truth",
     "match_hole_candidates",
+    "optimal_one_to_one_assignment",
+    "save_ground_truth",
 ]
