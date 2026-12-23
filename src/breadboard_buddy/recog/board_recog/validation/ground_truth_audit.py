@@ -18,6 +18,24 @@ DEFAULT_ROWS_BY_BANK: dict[str, tuple[str, ...]] = {
     "upper": ("A", "B", "C", "D", "E"),
     "lower": ("F", "G", "H", "I", "J"),
 }
+EXPECTED_COLUMNS = 63
+EXPECTED_HOLE_COUNT = sum(
+    len(rows) * EXPECTED_COLUMNS for rows in DEFAULT_ROWS_BY_BANK.values()
+)
+
+
+class GroundTruthValidationError(ValueError):
+    """Raised when an annotation dataset is malformed or incomplete."""
+
+
+def expected_hole_keys() -> set[tuple[str, str, int]]:
+    """Return the 630 (bank, row, column) keys of the standard 830-point board."""
+    return {
+        (bank, row, column)
+        for bank, rows in DEFAULT_ROWS_BY_BANK.items()
+        for row in rows
+        for column in range(1, EXPECTED_COLUMNS + 1)
+    }
 
 
 @dataclass(frozen=True)
@@ -35,8 +53,15 @@ class GroundTruthHole:
     def __post_init__(self) -> None:
         if self.bank not in DEFAULT_ROWS_BY_BANK:
             raise ValueError(f"Unsupported bank: {self.bank!r}")
-        if self.column < 1 or self.column > 63:
-            raise ValueError(f"Column must be in 1..63, got {self.column}.")
+        if self.row not in DEFAULT_ROWS_BY_BANK[self.bank]:
+            raise ValueError(
+                f"Row {self.row!r} does not belong to bank {self.bank!r}; "
+                f"expected one of {DEFAULT_ROWS_BY_BANK[self.bank]}."
+            )
+        if self.column < 1 or self.column > EXPECTED_COLUMNS:
+            raise ValueError(
+                f"Column must be in 1..{EXPECTED_COLUMNS}, got {self.column}."
+            )
         if self.verification_status not in VALID_VERIFICATION_STATUSES:
             raise ValueError(
                 f"verification_status must be one of {VALID_VERIFICATION_STATUSES}, "
@@ -116,26 +141,108 @@ def save_ground_truth(dataset: GroundTruthDataset, path: Path) -> None:
 
 def load_ground_truth(path: Path) -> GroundTruthDataset:
     """Load ground-truth annotations from JSON."""
-    with path.open("r", encoding="utf-8") as handle:
-        payload = json.load(handle)
-
-    holes = tuple(
-        GroundTruthHole(
-            bank=str(item["bank"]),
-            row=str(item["row"]),
-            column=int(item["column"]),
-            x=None if item.get("x") is None else float(item["x"]),
-            y=None if item.get("y") is None else float(item["y"]),
-            verification_status=str(item.get("verification_status", "unverified")),
-            notes=str(item.get("notes", "")),
+    try:
+        with path.open("r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+    except json.JSONDecodeError as error:
+        raise GroundTruthValidationError(
+            f"Ground-truth file {path} is not valid JSON: {error}"
+        ) from error
+    if not isinstance(payload, dict):
+        raise GroundTruthValidationError(
+            f"Ground-truth file {path} must contain a JSON object."
         )
-        for item in payload.get("holes", [])
-    )
+
+    holes = []
+    for index, item in enumerate(payload.get("holes", [])):
+        if not isinstance(item, dict):
+            raise GroundTruthValidationError(
+                f"Hole entry {index} in {path} must be an object."
+            )
+        missing_fields = [
+            field for field in ("bank", "row", "column") if field not in item
+        ]
+        if missing_fields:
+            raise GroundTruthValidationError(
+                f"Hole entry {index} in {path} is missing required field(s): "
+                f"{', '.join(missing_fields)}."
+            )
+        try:
+            holes.append(
+                GroundTruthHole(
+                    bank=str(item["bank"]),
+                    row=str(item["row"]),
+                    column=int(item["column"]),
+                    x=None if item.get("x") is None else float(item["x"]),
+                    y=None if item.get("y") is None else float(item["y"]),
+                    verification_status=str(item.get("verification_status", "unverified")),
+                    notes=str(item.get("notes", "")),
+                )
+            )
+        except (TypeError, ValueError) as error:
+            raise GroundTruthValidationError(
+                f"Hole entry {index} in {path} is invalid: {error}"
+            ) from error
+
     return GroundTruthDataset(
         source_image=str(payload.get("source_image", "")),
         coordinate_frame=str(payload.get("coordinate_frame", "")),
-        holes=holes,
+        holes=tuple(holes),
     )
+
+
+def validate_ground_truth_dataset(dataset: GroundTruthDataset) -> None:
+    """Reject malformed or incomplete 630-hole annotation datasets.
+
+    Never repairs data: duplicates, unknown/missing logical holes, invalid
+    row-bank combinations and non-finite verified coordinates all raise
+    GroundTruthValidationError with the offending hole IDs.
+    """
+    expected = expected_hole_keys()
+    seen: dict[tuple[str, str, int], int] = {}
+    duplicates: list[str] = []
+    for hole in dataset.holes:
+        key = (hole.bank, hole.row, hole.column)
+        seen[key] = seen.get(key, 0) + 1
+        if seen[key] == 2:
+            duplicates.append(hole.hole_id)
+
+    missing = [
+        f"{bank}:{row}{column}"
+        for (bank, row, column) in sorted(expected - set(seen))
+    ]
+    problems: list[str] = []
+    if duplicates:
+        problems.append(f"duplicate hole IDs: {', '.join(sorted(duplicates))}")
+    if missing:
+        problems.append(
+            f"missing {len(missing)} expected hole IDs "
+            f"(first: {', '.join(missing[:5])})"
+        )
+    if problems:
+        raise GroundTruthValidationError(
+            f"Ground-truth dataset is invalid: {'; '.join(problems)}. "
+            f"Expected exactly {EXPECTED_HOLE_COUNT} unique terminal holes for the "
+            "standard 830-point board."
+        )
+    if len(dataset.holes) != EXPECTED_HOLE_COUNT:
+        raise GroundTruthValidationError(
+            f"Ground-truth dataset has {len(dataset.holes)} holes; "
+            f"expected exactly {EXPECTED_HOLE_COUNT}."
+        )
+
+
+def ground_truth_completeness(dataset: GroundTruthDataset) -> dict[str, Any]:
+    """Summarise verification progress without inventing missing coordinates."""
+    verified = len(dataset.verified_holes)
+    total = len(dataset.holes)
+    return {
+        "expected_count": EXPECTED_HOLE_COUNT,
+        "total_count": total,
+        "verified_count": verified,
+        "unverified_count": total - verified,
+        "is_complete": total == EXPECTED_HOLE_COUNT and verified == EXPECTED_HOLE_COUNT,
+    }
 
 
 @dataclass(frozen=True)
@@ -288,6 +395,7 @@ def audit_candidates_against_ground_truth(
     borderline_distance_px: float | None = None,
     ambiguity_margin_px: float = 2.0,
     require_verified: bool = True,
+    require_complete: bool = False,
 ) -> AuditReport:
     """Perform optimal one-to-one matching of candidates against ground-truth holes."""
     if max_distance_px <= 0:
@@ -308,6 +416,19 @@ def audit_candidates_against_ground_truth(
             "No verified ground-truth holes are available; manual verification is required "
             "before computing precision, recall, or F1."
         )
+    if require_complete:
+        dataset = GroundTruthDataset(
+            source_image="", coordinate_frame="", holes=tuple(ground_truth)
+        )
+        validate_ground_truth_dataset(dataset)
+        completeness = ground_truth_completeness(dataset)
+        if not completeness["is_complete"]:
+            raise ValueError(
+                "Ground-truth verification is incomplete "
+                f"({completeness['verified_count']}/{EXPECTED_HOLE_COUNT} verified); "
+                "global precision, recall, F1, and localization metrics require all "
+                f"{EXPECTED_HOLE_COUNT} holes to be verified."
+            )
 
     active_gt = verified_holes if require_verified else [
         hole for hole in ground_truth if hole.x is not None and hole.y is not None

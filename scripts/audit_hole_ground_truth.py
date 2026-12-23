@@ -19,13 +19,17 @@ if str(SRC_DIRECTORY) not in sys.path:
 
 from breadboard_buddy.recog.board_recog import STANDARD_830
 from breadboard_buddy.recog.board_recog.validation.ground_truth_audit import (
+    EXPECTED_HOLE_COUNT,
     GroundTruthHole,
+    GroundTruthValidationError,
     audit_candidates_against_ground_truth,
     create_empty_ground_truth_template,
     draw_annotation_guide_overlay,
     draw_audit_overlay,
+    ground_truth_completeness,
     load_ground_truth,
     save_ground_truth,
+    validate_ground_truth_dataset,
 )
 from breadboard_buddy.recog.board_recog.validation.grid_fitter import (
     RowClusterQualityError,
@@ -78,14 +82,38 @@ def _fitted_hole_hints(
     return hints
 
 
+def _initial_view_center(
+    hole: GroundTruthHole,
+    hints: dict[str, tuple[float, float]] | None,
+    regions: dict[str, tuple[int, int, int, int]] | None,
+    image_shape: tuple[int, ...],
+) -> tuple[float, float, bool]:
+    """Pick a starting crop centre and whether it came from a fitted hint.
+
+    When no fitted hint exists, start on the hole's bank ROI centre rather
+    than silently using the whole-image centre. The annotator must pan to
+    the physical hole; fitted positions are never recorded as verified data.
+    """
+    hint = (hints or {}).get(hole.hole_id)
+    if hint is not None:
+        return hint[0], hint[1], True
+    region = (regions or {}).get(hole.bank)
+    if region is not None:
+        x0, y0, x1, y1 = region
+        return (x0 + x1) / 2.0, (y0 + y1) / 2.0, False
+    height, width = image_shape[:2]
+    return width / 2.0, height / 2.0, False
+
+
 def _run_interactive_annotation(
     image: Any,
     ground_truth_path: Path,
     hints: dict[str, tuple[float, float]] | None = None,
+    regions: dict[str, tuple[int, int, int, int]] | None = None,
 ) -> None:
     dataset = load_ground_truth(ground_truth_path)
     holes = list(dataset.holes)
-    window = "Breadboard Ground-Truth Annotator (click center, n=skip, q=save&quit)"
+    window = "Breadboard Ground-Truth Annotator (click center, arrows=pan, +/-=zoom, n=skip, q=save&quit)"
     cv2.namedWindow(window, cv2.WINDOW_NORMAL)
     height, width = image.shape[:2]
     half = 120
@@ -96,35 +124,52 @@ def _run_interactive_annotation(
             continue
         clicked: list[tuple[float, float]] = []
 
-        hint = (hints or {}).get(hole.hole_id)
-        if hint is not None:
-            cx, cy = hint
-        else:
-            cx, cy = width / 2.0, height / 2.0
-        x0 = max(0, min(width - 1, int(round(cx)) - half))
-        y0 = max(0, min(height - 1, int(round(cy)) - half))
-        x1 = min(width, x0 + 2 * half)
-        y1 = min(height, y0 + 2 * half)
-        crop = image[y0:y1, x0:x1].copy()
-        preview = cv2.resize(crop, None, fx=zoom, fy=zoom, interpolation=cv2.INTER_NEAREST)
+        view_x, view_y, has_hint = _initial_view_center(hole, hints, regions, image.shape)
+        view_zoom = zoom
+        view_half = half
+
+        def _bounds() -> tuple[int, int, int, int]:
+            x0 = max(0, min(width - 1, int(round(view_x)) - view_half))
+            y0 = max(0, min(height - 1, int(round(view_y)) - view_half))
+            x1 = min(width, x0 + 2 * view_half)
+            y1 = min(height, y0 + 2 * view_half)
+            return x0, y0, x1, y1
 
         def _on_mouse(event: int, x: int, y: int, _flags: int, _param: Any) -> None:
             if event == cv2.EVENT_LBUTTONDOWN:
-                clicked.append((x0 + x / zoom, y0 + y / zoom))
+                x0, y0, _, _ = _bounds()
+                clicked.append((x0 + x / view_zoom, y0 + y / view_zoom))
 
         cv2.setMouseCallback(window, _on_mouse)
-        cv2.putText(
-            preview,
-            f"Annotate {hole.hole_id} ({idx + 1}/{len(holes)}) - click hole center, n=skip, q=quit",
-            (10, 24),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.6,
-            (0, 255, 255),
-            2,
-            cv2.LINE_AA,
-        )
-        cv2.imshow(window, preview)
         while True:
+            x0, y0, x1, y1 = _bounds()
+            crop = image[y0:y1, x0:x1].copy()
+            preview = cv2.resize(
+                crop, None, fx=view_zoom, fy=view_zoom, interpolation=cv2.INTER_NEAREST
+            )
+            cv2.putText(
+                preview,
+                f"Annotate {hole.hole_id} ({idx + 1}/{len(holes)}) - click hole center, "
+                "arrows=pan, +/-=zoom, n=skip, q=quit",
+                (10, 24),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.5,
+                (0, 255, 255),
+                2,
+                cv2.LINE_AA,
+            )
+            if not has_hint:
+                cv2.putText(
+                    preview,
+                    "No fitted navigation hint - pan/zoom to find the physical hole",
+                    (10, 48),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.5,
+                    (0, 165, 255),
+                    2,
+                    cv2.LINE_AA,
+                )
+            cv2.imshow(window, preview)
             key = cv2.waitKey(30) & 0xFF
             if clicked:
                 gx, gy = clicked[-1]
@@ -138,9 +183,24 @@ def _run_interactive_annotation(
                     notes=hole.notes,
                 )
                 break
-            if key == ord("n"):
+            step = max(10.0, view_half / 2.0)
+            if key == ord("a") or key == 81 or key == 2424832:
+                view_x -= step
+            elif key == ord("d") or key == 83 or key == 2555904:
+                view_x += step
+            elif key == ord("w") or key == 82 or key == 2490368:
+                view_y -= step
+            elif key == ord("s") or key == 84 or key == 2621440:
+                view_y += step
+            elif key in (ord("+"), ord("=")):
+                view_zoom = min(12, view_zoom + 1)
+                view_half = max(40, view_half // 2)
+            elif key == ord("-"):
+                view_zoom = max(1, view_zoom - 1)
+                view_half = min(240, view_half * 2)
+            elif key == ord("n"):
                 break
-            if key == ord("q"):
+            elif key == ord("q"):
                 cv2.destroyAllWindows()
                 save_ground_truth(
                     type(dataset)(dataset.source_image, dataset.coordinate_frame, tuple(holes)),
@@ -197,9 +257,17 @@ def main() -> int:
             print(f"Created unverified 630-hole template: {args.ground_truth}")
 
     if args.annotate_gui:
-        _run_interactive_annotation(image, args.ground_truth, _fitted_hole_hints(candidates))
+        _run_interactive_annotation(
+            image, args.ground_truth, _fitted_hole_hints(candidates), regions
+        )
 
     dataset = load_ground_truth(args.ground_truth)
+    try:
+        validate_ground_truth_dataset(dataset)
+    except GroundTruthValidationError as error:
+        print(f"Invalid ground-truth dataset: {error}", file=sys.stderr)
+        return 2
+    completeness = ground_truth_completeness(dataset)
     hints = _fitted_hole_hints(candidates)
     guide = draw_annotation_guide_overlay(
         image, dataset.holes, candidates=candidates, regions=regions, hints=hints
@@ -207,22 +275,39 @@ def main() -> int:
     args.guide_overlay.parent.mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(args.guide_overlay), guide)
 
-    if not dataset.verified_holes:
+    if not completeness["is_complete"]:
+        status = (
+            "pending_manual_verification"
+            if completeness["verified_count"] == 0
+            else "partial_annotation"
+        )
+        message = (
+            "No independent manually verified ground truth exists yet. "
+            "Quantitative precision, recall, F1, and localization metrics are withheld "
+            "until holes are manually verified."
+            if completeness["verified_count"] == 0
+            else (
+                f"Only {completeness['verified_count']}/{EXPECTED_HOLE_COUNT} holes are "
+                "verified. Global precision, recall, F1, and localization metrics are "
+                "withheld because unverified holes are not treated as nonexistent."
+            )
+        )
         pending_payload = {
-            "status": "pending_manual_verification",
+            "status": status,
             "source_image": str(args.image),
             "ground_truth_file": str(args.ground_truth),
             "guide_overlay": str(args.guide_overlay),
             "coordinate_frame": dataset.coordinate_frame,
             "ground_truth_total": len(dataset.holes),
-            "verified_count": 0,
-            "unverified_count": len(dataset.unverified_holes),
+            "expected_count": EXPECTED_HOLE_COUNT,
+            "verified_count": completeness["verified_count"],
+            "unverified_count": completeness["unverified_count"],
             "candidate_count": len(candidates),
             "max_distance_px": args.max_distance_px,
             "metrics": {
                 "overall": {
                     "detection": {
-                        "ground_truth_count": 0,
+                        "ground_truth_count": None,
                         "candidate_count": len(candidates),
                         "true_positives": None,
                         "false_positives": None,
@@ -241,11 +326,7 @@ def main() -> int:
                 "per_bank": {},
                 "per_row": {},
             },
-            "message": (
-                "No independent manually verified ground truth exists yet. "
-                "Quantitative precision, recall, F1, and localization metrics are withheld "
-                "until holes are manually verified."
-            ),
+            "message": message,
             "annotation_workflow": (
                 "Run: python scripts/audit_hole_ground_truth.py --annotate-gui "
                 "to verify holes in zoomed crops, then re-run without --annotate-gui."
@@ -256,7 +337,7 @@ def main() -> int:
             json.dump(pending_payload, handle, indent=2)
             handle.write("\n")
         print(
-            f"Pending manual verification: 0/{len(dataset.holes)} holes verified. "
+            f"{status}: {completeness['verified_count']}/{EXPECTED_HOLE_COUNT} holes verified. "
             f"Wrote guide overlay to {args.guide_overlay} and status to {args.audit_json}."
         )
         return 0
@@ -266,6 +347,7 @@ def main() -> int:
         candidates,
         max_distance_px=args.max_distance_px,
         require_verified=True,
+        require_complete=True,
     )
     audit_payload = {
         "status": "completed",

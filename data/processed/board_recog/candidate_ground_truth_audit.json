@@ -5,6 +5,7 @@
   "guide_overlay": "C:\\Users\\Mark\\Documents\\BreadBoardBuddy\\data\\processed\\board_recog\\ground_truth_verification_overlay.png",
   "coordinate_frame": "source image rotated 180 degrees before processing",
   "ground_truth_total": 630,
+  "expected_count": 630,
   "verified_count": 0,
   "unverified_count": 630,
   "candidate_count": 640,
@@ -12,7 +13,7 @@
   "metrics": {
     "overall": {
       "detection": {
-        "ground_truth_count": 0,
+        "ground_truth_count": null,
         "candidate_count": 640,
         "true_positives": null,
         "false_positives": null,

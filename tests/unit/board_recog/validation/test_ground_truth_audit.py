@@ -1,3 +1,4 @@
+import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
@@ -5,12 +6,17 @@ from pathlib import Path
 import numpy as np
 
 from breadboard_buddy.recog.board_recog.validation.ground_truth_audit import (
+    EXPECTED_HOLE_COUNT,
+    GroundTruthDataset,
     GroundTruthHole,
+    GroundTruthValidationError,
     audit_candidates_against_ground_truth,
     create_empty_ground_truth_template,
     draw_audit_overlay,
+    ground_truth_completeness,
     load_ground_truth,
     save_ground_truth,
+    validate_ground_truth_dataset,
 )
 from breadboard_buddy.recog.board_recog.validation.hole_detector import HoleCandidate
 
@@ -181,6 +187,110 @@ class GroundTruthAuditTests(unittest.TestCase):
         image = np.zeros((100, 150, 3), dtype=np.uint8)
         overlay = draw_audit_overlay(image, report)
         self.assertEqual(overlay.shape, image.shape)
+
+    def _verified_template(self, verified_count: int) -> tuple[GroundTruthHole, ...]:
+        template = create_empty_ground_truth_template("topdown_830.jpg")
+        holes = []
+        for index, hole in enumerate(template.holes):
+            if index < verified_count:
+                holes.append(
+                    GroundTruthHole(
+                        bank=hole.bank,
+                        row=hole.row,
+                        column=hole.column,
+                        x=100.0 + index,
+                        y=200.0,
+                        verification_status="verified",
+                    )
+                )
+            else:
+                holes.append(hole)
+        return tuple(holes)
+
+    def test_partial_annotation_with_one_hole_keeps_global_metrics_null(self) -> None:
+        holes = self._verified_template(1)
+        completeness = ground_truth_completeness(
+            GroundTruthDataset("topdown_830.jpg", "frame", holes)
+        )
+        self.assertFalse(completeness["is_complete"])
+        self.assertEqual(completeness["verified_count"], 1)
+        self.assertEqual(completeness["unverified_count"], EXPECTED_HOLE_COUNT - 1)
+        with self.assertRaises(ValueError):
+            audit_candidates_against_ground_truth(
+                holes, [_cand("upper", 100.0, 200.0)], require_complete=True
+            )
+
+    def test_partial_annotation_with_629_holes_keeps_global_metrics_null(self) -> None:
+        holes = self._verified_template(EXPECTED_HOLE_COUNT - 1)
+        completeness = ground_truth_completeness(
+            GroundTruthDataset("topdown_830.jpg", "frame", holes)
+        )
+        self.assertFalse(completeness["is_complete"])
+        self.assertEqual(completeness["verified_count"], 629)
+        with self.assertRaises(ValueError):
+            audit_candidates_against_ground_truth(
+                holes, [_cand("upper", 100.0, 200.0)], require_complete=True
+            )
+
+    def test_complete_630_hole_annotation_allows_audit(self) -> None:
+        holes = self._verified_template(EXPECTED_HOLE_COUNT)
+        dataset = GroundTruthDataset("topdown_830.jpg", "frame", holes)
+        validate_ground_truth_dataset(dataset)
+        self.assertTrue(ground_truth_completeness(dataset)["is_complete"])
+        report = audit_candidates_against_ground_truth(
+            holes, [_cand("upper", 100.0, 200.0)], require_complete=True
+        )
+        self.assertEqual(report.metrics["overall"]["detection"]["true_positives"], 1)
+
+    def test_duplicate_hole_ids_are_rejected(self) -> None:
+        holes = list(self._verified_template(EXPECTED_HOLE_COUNT))
+        holes.append(holes[0])
+        with self.assertRaises(GroundTruthValidationError):
+            validate_ground_truth_dataset(
+                GroundTruthDataset("topdown_830.jpg", "frame", tuple(holes))
+            )
+
+    def test_invalid_row_bank_combination_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            GroundTruthHole(bank="upper", row="F", column=1, x=None, y=None)
+        with self.assertRaises(ValueError):
+            GroundTruthHole(bank="lower", row="A", column=1, x=None, y=None)
+
+    def test_missing_expected_hole_is_rejected(self) -> None:
+        holes = list(self._verified_template(EXPECTED_HOLE_COUNT))
+        holes.pop(0)
+        with self.assertRaises(GroundTruthValidationError):
+            validate_ground_truth_dataset(
+                GroundTruthDataset("topdown_830.jpg", "frame", tuple(holes))
+            )
+
+    def test_verified_hole_requires_finite_coordinates(self) -> None:
+        with self.assertRaises(ValueError):
+            GroundTruthHole("upper", "A", 1, float("nan"), 10.0, "verified")
+        with self.assertRaises(ValueError):
+            GroundTruthHole("upper", "A", 1, None, None, "verified")
+
+    def test_gui_fallback_uses_bank_roi_not_image_center(self) -> None:
+        script_path = Path(__file__).resolve().parents[4] / "scripts" / "audit_hole_ground_truth.py"
+        spec = importlib.util.spec_from_file_location("audit_hole_ground_truth", script_path)
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        hole = GroundTruthHole("upper", "A", 1, None, None, "unverified")
+        regions = {
+            "upper": (41, 680, 2007, 785),
+            "lower": (41, 825, 2007, 930),
+        }
+        x, y, has_hint = module._initial_view_center(hole, {}, regions, (1536, 2048, 3))
+        self.assertFalse(has_hint)
+        self.assertEqual((x, y), (1024.0, 732.5))
+        self.assertNotEqual((x, y), (2048 / 2.0, 1536 / 2.0))
+
+        hint = {"upper:A1": (1620.0, 617.0)}
+        hx, hy, has_hint = module._initial_view_center(hole, hint, regions, (1536, 2048, 3))
+        self.assertTrue(has_hint)
+        self.assertEqual((hx, hy), (1620.0, 617.0))
 
 
 if __name__ == "__main__":
