@@ -178,9 +178,18 @@ def _cluster_rows(values: np.ndarray, row_count: int) -> tuple[np.ndarray, np.nd
             f"At least {row_count * 3} candidates are required to fit {row_count} rows."
         )
 
-    quantiles = (np.arange(row_count, dtype=np.float64) + 0.5) / row_count
-    centres = np.quantile(values, quantiles)
-    used_gap_fallback = False
+    # Estimate expected row pitch dynamically from the projection span rather
+    # than hardcoded pixel bounds, ensuring scale-invariance across 0.5x, 1x, 2x images.
+    span = float(values.max() - values.min())
+    lower_bound = span / (row_count * 3.0)
+    upper_bound = span / 1.5
+    diffs = np.diff(np.sort(values))
+    plausible = diffs[(diffs >= lower_bound) & (diffs <= upper_bound)]
+    pitch = float(np.median(plausible)) if plausible.size > 0 else span / max(row_count - 1, 1)
+
+    median_val = np.median(values)
+    centres = median_val + (np.arange(row_count, dtype=np.float64) - row_count // 2) * pitch
+    used_quantile_fallback = False
 
     for _ in range(50):
         labels = np.argmin(np.abs(values[:, None] - centres[None, :]), axis=1)
@@ -194,34 +203,17 @@ def _cluster_rows(values: np.ndarray, row_count: int) -> tuple[np.ndarray, np.nd
                 updated[row_index] = np.median(members)
 
         if empty_rows:
-            if used_gap_fallback:
+            if used_quantile_fallback:
                 raise ValueError(
                     "Could not separate the terminal rows from candidates, "
-                    "even after gap-based initialization."
+                    "even after quantile fallback initialization."
                 )
-
-            # Quantiles are robust to scattered outliers when all rows are
-            # represented. If a sparse row receives no centre, recover by
-            # splitting at the largest projected-coordinate gaps.
-            ordered = np.sort(values)
-            gaps = np.diff(ordered)
-            split_count = row_count - 1
-            split_points = np.sort(
-                np.argpartition(gaps, -split_count)[-split_count:] + 1
-            )
-            segments = np.split(ordered, split_points)
-            if len(segments) != row_count or any(
-                segment.size == 0 for segment in segments
-            ):
-                raise ValueError(
-                    "Could not initialize the expected number of terminal rows."
-                )
-            centres = np.asarray(
-                [np.median(segment) for segment in segments],
-                dtype=np.float64,
-            )
-            used_gap_fallback = True
+            # Fall back to quantile initialization once if any row is completely empty
+            quantiles = (np.arange(row_count, dtype=np.float64) + 0.5) / row_count
+            centres = np.quantile(values, quantiles)
+            used_quantile_fallback = True
             continue
+
         updated.sort()
         if np.max(np.abs(updated - centres)) < 1e-5:
             centres = updated

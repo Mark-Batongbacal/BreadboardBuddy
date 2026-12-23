@@ -6,10 +6,10 @@
   "image_height": 1536,
   "columns": 63,
   "rows_per_bank": 5,
-  "candidate_count": 541,
-  "matched_count": 461,
-  "missing_count": 169,
-  "unmatched_candidate_count": 80,
+  "candidate_count": 595,
+  "matched_count": 578,
+  "missing_count": 52,
+  "unmatched_candidate_count": 17,
   "detector_parameters": {
     "blackhat_kernel": 13,
     "min_contrast": 3.0,
@@ -23,53 +23,115 @@
   "search_regions": {
     "upper": [
       41,
-      605,
+      606,
       2007,
-      710
+      711
     ],
     "lower": [
       41,
-      775,
+      751,
       2007,
-      875
+      856
     ]
   },
   "banks": {
     "upper": {
       "column_coefficients": [
-        -0.04854348752983571,
-        0.0002882805169616143,
-        78.49396008539526
+        -0.048540653128182315,
+        0.00028932457727608163,
+        78.4908048706606
       ],
       "row_coefficients": [
-        5.7506337017406524e-05,
-        0.04843452632267966,
-        -30.0076671729793
+        5.877116399197256e-05,
+        0.0484329314573922,
+        -30.007785278401407
       ],
-      "column_pitch_px": 20.59995490362002,
-      "row_pitch_px": 20.646647304977847,
+      "column_pitch_px": 20.601154683590476,
+      "row_pitch_px": 20.64732611602357,
       "assigned_count": 296,
       "coverage": 0.9396825396825397,
-      "median_grid_fit_residual_px": 1.0422548966152532,
-      "p95_grid_fit_residual_px": 6.3453898703806395
+      "median_grid_fit_residual_px": 1.0616594122528777,
+      "p95_grid_fit_residual_px": 6.297793208366354,
+      "row_cluster_diagnostics": {
+        "projected_centres_px": [
+          -41.49872873144747,
+          -20.697414922196742,
+          -0.1506397177575902,
+          20.546369141175433,
+          41.0471340927227
+        ],
+        "candidate_counts": [
+          61,
+          60,
+          61,
+          63,
+          64
+        ],
+        "spacing_px": [
+          20.80131380925073,
+          20.546775204439154,
+          20.69700885893302,
+          20.500764951547268
+        ],
+        "spacing_ratios": [
+          1.0087005487803424,
+          0.9963574231146437,
+          1.0036425768853563,
+          0.994126286765894
+        ],
+        "median_spacing_px": 20.621892031686087,
+        "min_candidate_count": 60,
+        "min_required_candidate_count": 21
+      }
     },
     "lower": {
       "column_coefficients": [
-        -0.0483511133327828,
-        0.00010883150671607555,
-        78.37312517419585
+        -0.048424027244009085,
+        4.435998993033985e-05,
+        78.512695911738
       ],
       "row_coefficients": [
-        7.481151725446602e-05,
-        0.06516125589203965,
-        -51.12025076234992
+        4.906760745760876e-05,
+        0.04819700479339151,
+        -36.71172292987928
       ],
-      "column_pitch_px": 20.68200721626685,
-      "row_pitch_px": 15.346541979317934,
-      "assigned_count": 165,
-      "coverage": 0.5238095238095238,
-      "median_grid_fit_residual_px": 2.652278772509802,
-      "p95_grid_fit_residual_px": 4.550418025279234
+      "column_pitch_px": 20.650896724603765,
+      "row_pitch_px": 20.748166639431254,
+      "assigned_count": 282,
+      "coverage": 0.8952380952380953,
+      "median_grid_fit_residual_px": 1.1246223876833943,
+      "p95_grid_fit_residual_px": 5.838890953052549,
+      "row_cluster_diagnostics": {
+        "projected_centres_px": [
+          -41.42640399346625,
+          -20.806609014837246,
+          0.17711506874570626,
+          20.71994405764149,
+          41.39943571528288
+        ],
+        "candidate_counts": [
+          62,
+          59,
+          55,
+          53,
+          57
+        ],
+        "spacing_px": [
+          20.619794978629006,
+          20.983724083582953,
+          20.542828988895785,
+          20.679491657641385
+        ],
+        "spacing_ratios": [
+          0.9985545348630803,
+          1.0161785247474155,
+          0.9948273039105908,
+          1.0014454651369196
+        ],
+        "median_spacing_px": 20.649643318135197,
+        "min_candidate_count": 53,
+        "min_required_candidate_count": 21
+      }
     }
   },
   "interpretation": "Residuals measure agreement between candidates and the fitted grid. They are not independent ground-truth detection metrics."

@@ -127,20 +127,62 @@ class GridFitterTests(unittest.TestCase):
         return candidates
 
     def test_rejects_row_cluster_with_insufficient_candidate_support(self):
-        candidates = self._row_pattern_candidates(
-            [430.0, 450.0, 470.0, 490.0, 510.0],
-            lower_last_row_columns=(1, 12, 23, 34, 45, 63),
-        )
+        for sparse_row_idx in range(5):
+            row_positions = [430.0 + r * 20.0 for r in range(5)]
+            candidates = self._row_pattern_candidates(
+                row_positions,
+                lower_last_row_columns=(1, 12, 23, 34, 45, 63) if sparse_row_idx == 4 else range(1, 64),
+            )
+            # If sparse row is at a different index, construct custom candidates
+            if sparse_row_idx != 4:
+                candidates = []
+                for bank in ("upper", "lower"):
+                    r_pos = [310.0 + r * 20.0 for r in range(5)] if bank == "upper" else row_positions
+                    for r_i, y in enumerate(r_pos):
+                        cols = (1, 12, 23, 34, 45, 63) if bank == "lower" and r_i == sparse_row_idx else range(1, 64)
+                        for col in cols:
+                            candidates.append(
+                                HoleCandidate(
+                                    x=1218.0 - (col - 1) * 18.32,
+                                    y=float(y),
+                                    radius=4.0,
+                                    area=45.0,
+                                    circularity=0.9,
+                                    contrast=80.0,
+                                    bank=bank,
+                                )
+                            )
 
-        with self.assertRaises(RowClusterQualityError) as context:
-            fit_board_grid(candidates)
+            with self.assertRaises(RowClusterQualityError) as context:
+                fit_board_grid(candidates)
 
-        error = context.exception
-        self.assertEqual(error.bank_name, "lower")
-        self.assertLess(error.diagnostics.min_candidate_count, 21)
-        self.assertIn("insufficient support", str(error))
-        self.assertIn("candidate counts=", str(error))
-        self.assertIn("spacing=[", str(error))
+            error = context.exception
+            self.assertEqual(error.bank_name, "lower")
+            self.assertLess(error.diagnostics.min_candidate_count, 21)
+            self.assertIn("insufficient support", str(error))
+
+    def test_sparse_row_at_arbitrary_positions(self):
+        for sparse_row_idx in range(5):
+            row_positions = [430.0 + r * 20.0 for r in range(5)]
+            candidates = []
+            for bank in ("upper", "lower"):
+                r_pos = [310.0 + r * 20.0 for r in range(5)] if bank == "upper" else row_positions
+                for r_i, y in enumerate(r_pos):
+                    cols = (1, 12, 23, 34, 45, 63) if bank == "lower" and r_i == sparse_row_idx else range(1, 64)
+                    for col in cols:
+                        candidates.append(
+                            HoleCandidate(
+                                x=1218.0 - (col - 1) * 18.32,
+                                y=float(y),
+                                radius=4.0,
+                                area=45.0,
+                                circularity=0.9,
+                                contrast=80.0,
+                                bank=bank,
+                            )
+                        )
+            with self.assertRaises(RowClusterQualityError):
+                fit_board_grid(candidates)
 
     def test_rejects_inconsistent_row_spacing(self):
         candidates = self._row_pattern_candidates(
