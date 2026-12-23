@@ -100,7 +100,7 @@ class GridFitterTests(unittest.TestCase):
 
     def _row_pattern_candidates(self, lower_row_positions, lower_last_row_columns=range(1, 64)):
         candidates = []
-        for bank, base_y in (("upper", 310.0), ("lower", 430.0)):
+        for bank in ("upper", "lower"):
             row_positions = (
                 [310.0 + row * 20.0 for row in range(5)]
                 if bank == "upper"
