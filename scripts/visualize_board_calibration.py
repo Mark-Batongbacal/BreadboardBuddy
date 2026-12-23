@@ -3,7 +3,6 @@
 
 Run from the repository root:
     python -m pip install -r requirements.txt
-    $env:PYTHONPATH = "src"  # PowerShell
     python scripts/visualize_board_calibration.py
 
 Outputs:
