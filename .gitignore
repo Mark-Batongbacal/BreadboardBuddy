@@ -1,0 +1,60 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.python-env/
+
+# Packaging and build output
+build/
+dist/
+*.egg-info/
+.eggs/
+wheels/
+
+# Local secrets and environment configuration
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# IDE and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Jupyter / notebook checkpoints
+.ipynb_checkpoints/
+
+# Experiment tracking and generated ML runs
+wandb/
+mlruns/
+runs/
+
+# Generated board-calibration artifacts (keep the directory's .gitkeep)
+data/processed/board_recog/terminal_grid_overlay.png
+data/processed/board_recog/terminal_hole_centers.csv
