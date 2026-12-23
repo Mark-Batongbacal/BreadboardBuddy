@@ -1,14 +1,15 @@
 """OpenCV detector for dark, approximately circular breadboard terminal holes.
 
 This is a traditional image-processing baseline, not a trained model. It
-searches broad terminal-bank regions for dark blobs and filters by geometry
-and local contrast. Candidate-to-grid association happens in coordinate_matcher.
+searches broad terminal-bank regions for dark blobs and filters them by
+geometry and local contrast. Optional diagnostics explain why each contour
+was rejected and retain intermediate images for focused debugging.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Mapping
+from typing import MutableMapping, Any, Mapping
 
 import cv2
 import numpy as np
@@ -70,6 +71,8 @@ def detect_hole_candidates(
     min_circularity: float = 0.30,
     min_contrast: float = 3.0,
     blackhat_kernel: int = 13,
+    diagnostics: MutableMapping[str, Any] | None = None,
+    debug_images: MutableMapping[str, dict[str, np.ndarray]] | None = None,
 ) -> list[HoleCandidate]:
     """Detect dark circular candidates inside supplied terminal-bank ROIs.
 
@@ -77,6 +80,12 @@ def detect_hole_candidates(
     Image processing does not use predicted per-hole centres; the ROIs only
     constrain the search to the terminal strips and exclude unrelated board
     markings elsewhere in the image.
+
+    When diagnostics is supplied, it is populated with threshold values,
+    contour counts, rejection counts, and contour bounding boxes/metrics.
+    When debug_images is supplied, the grayscale ROI, black-hat image and
+    binary threshold mask are retained for inspection. Both are optional and
+    do not change the normal candidate-return API.
     """
     gray = _to_gray(image)
     if blackhat_kernel < 3 or blackhat_kernel % 2 == 0:
@@ -97,7 +106,31 @@ def detect_hole_candidates(
         y0 = max(0, y0)
         x1 = min(gray.shape[1], x1)
         y1 = min(gray.shape[0], y1)
+
+        bank_report: dict[str, Any] = {
+            "roi": [x0, y0, x1, y1],
+            "otsu_threshold": None,
+            "threshold_used": None,
+            "contour_count": 0,
+            "filter_rejections": {
+                "area": 0,
+                "dimensions": 0,
+                "aspect_ratio": 0,
+                "perimeter": 0,
+                "circularity": 0,
+                "zero_moments": 0,
+                "contrast": 0,
+                "duplicates": 0,
+            },
+            "accepted_before_deduplication": 0,
+            "accepted_after_deduplication": 0,
+            "contours": [],
+        }
+
         if x1 <= x0 or y1 <= y0:
+            bank_report["skipped"] = "ROI is empty after clipping to image bounds."
+            if diagnostics is not None:
+                diagnostics[bank] = bank_report
             continue
 
         roi = gray[y0:y1, x0:x1]
@@ -110,65 +143,119 @@ def detect_hole_candidates(
         _, mask = cv2.threshold(blackhat, threshold, 255, cv2.THRESH_BINARY)
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
-        for contour in contours:
+        bank_report["otsu_threshold"] = float(otsu_threshold)
+        bank_report["threshold_used"] = float(threshold)
+        bank_report["contour_count"] = len(contours)
+        if debug_images is not None:
+            debug_images[bank] = {
+                "gray": roi.copy(),
+                "blackhat": blackhat.copy(),
+                "mask": mask.copy(),
+            }
+
+        bank_candidates: list[tuple[HoleCandidate, dict[str, Any]]] = []
+        for contour_index, contour in enumerate(contours):
             area = float(cv2.contourArea(contour))
+            bx, by, width, height = cv2.boundingRect(contour)
+            absolute_box = [x0 + bx, y0 + by, width, height]
+            center_x = x0 + bx + width / 2.0
+            center_y = y0 + by + height / 2.0
+            perimeter = float(cv2.arcLength(contour, True))
+            circularity: float | None = None
+            contrast: float | None = None
+            radius: float | None = None
+            rejection: str | None = None
+
             if area < 5.0 or area > 180.0:
-                continue
-            _, _, width, height = cv2.boundingRect(contour)
-            if (
+                rejection = "area"
+            elif (
                 width < min_diameter
                 or height < min_diameter
                 or width > max_diameter
                 or height > max_diameter
             ):
-                continue
-            aspect_ratio = width / max(height, 1)
-            if not 0.55 <= aspect_ratio <= 1.8:
+                rejection = "dimensions"
+            else:
+                aspect_ratio = width / max(height, 1)
+                if not 0.55 <= aspect_ratio <= 1.8:
+                    rejection = "aspect_ratio"
+                elif perimeter <= 0:
+                    rejection = "perimeter"
+                else:
+                    circularity = float(4.0 * np.pi * area / (perimeter * perimeter))
+                    if circularity < min_circularity:
+                        rejection = "circularity"
+                    else:
+                        moments = cv2.moments(contour)
+                        if moments["m00"] == 0:
+                            rejection = "zero_moments"
+                        else:
+                            center_x = x0 + moments["m10"] / moments["m00"]
+                            center_y = y0 + moments["m01"] / moments["m00"]
+                            radius = 0.25 * (width + height)
+                            contrast = _dark_center_contrast(
+                                gray, center_x, center_y, radius
+                            )
+                            if contrast < min_contrast:
+                                rejection = "contrast"
+
+            contour_report: dict[str, Any] = {
+                "contour_index": contour_index,
+                "bbox": absolute_box,
+                "center": [float(center_x), float(center_y)],
+                "area": area,
+                "perimeter": perimeter,
+                "circularity": circularity,
+                "contrast": contrast,
+                "rejection": rejection,
+            }
+            bank_report["contours"].append(contour_report)
+
+            if rejection is not None:
+                bank_report["filter_rejections"][rejection] += 1
                 continue
 
-            perimeter = float(cv2.arcLength(contour, True))
-            if perimeter <= 0:
-                continue
-            circularity = float(4.0 * np.pi * area / (perimeter * perimeter))
-            if circularity < min_circularity:
-                continue
-
-            moments = cv2.moments(contour)
-            if moments["m00"] == 0:
-                continue
-            center_x = x0 + moments["m10"] / moments["m00"]
-            center_y = y0 + moments["m01"] / moments["m00"]
-            radius = 0.25 * (width + height)
-            contrast = _dark_center_contrast(gray, center_x, center_y, radius)
-            if contrast < min_contrast:
-                continue
-
-            detected.append(
-                HoleCandidate(
-                    x=float(center_x),
-                    y=float(center_y),
-                    radius=float(radius),
-                    area=area,
-                    circularity=circularity,
-                    contrast=contrast,
-                    bank=bank,
-                )
+            assert radius is not None
+            assert circularity is not None
+            assert contrast is not None
+            candidate = HoleCandidate(
+                x=float(center_x),
+                y=float(center_y),
+                radius=float(radius),
+                area=area,
+                circularity=circularity,
+                contrast=contrast,
+                bank=bank,
             )
+            bank_candidates.append((candidate, contour_report))
 
-    # Suppress duplicate contours created around the same dark feature.
-    deduplicated: list[HoleCandidate] = []
-    ranked = sorted(
-        detected,
-        key=lambda item: (item.circularity, item.contrast, item.area),
-        reverse=True,
-    )
-    for candidate in ranked:
-        duplicate = any(
-            candidate.bank == kept.bank
-            and np.hypot(candidate.x - kept.x, candidate.y - kept.y) <= 2.5
-            for kept in deduplicated
+        bank_report["accepted_before_deduplication"] = len(bank_candidates)
+
+        # Suppress duplicate contours created around the same dark feature.
+        ranked = sorted(
+            bank_candidates,
+            key=lambda item: (
+                item[0].circularity,
+                item[0].contrast,
+                item[0].area,
+            ),
+            reverse=True,
         )
-        if not duplicate:
-            deduplicated.append(candidate)
+        kept: list[HoleCandidate] = []
+        for candidate, contour_report in ranked:
+            duplicate = any(
+                np.hypot(candidate.x - other.x, candidate.y - other.y) <= 2.5
+                for other in kept
+            )
+            if duplicate:
+                bank_report["filter_rejections"]["duplicates"] += 1
+                contour_report["rejection"] = "duplicates"
+            else:
+                kept.append(candidate)
+                detected.append(candidate)
 
-    return sorted(deduplicated, key=lambda item: (item.bank, item.y, item.x))
+        bank_report["accepted_after_deduplication"] = len(kept)
+        if diagnostics is not None:
+            diagnostics[bank] = bank_report
+
+    return sorted(detected, key=lambda item: (item.bank, item.y, item.x))
