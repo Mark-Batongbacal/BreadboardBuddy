@@ -15,6 +15,8 @@ class HoleDetectorTests(unittest.TestCase):
             "upper": (70, 300, 1230, 400),
             "lower": (70, 420, 1230, 520),
         }
+        diagnostics = {}
+        debug_images = {}
 
         for bank, first_row_y in (("upper", 310), ("lower", 430)):
             for row in range(5):
@@ -30,10 +32,27 @@ class HoleDetectorTests(unittest.TestCase):
                         cv2.LINE_AA,
                     )
 
-        candidates = detect_hole_candidates(image, regions)
+        candidates = detect_hole_candidates(
+            image,
+            regions,
+            diagnostics=diagnostics,
+            debug_images=debug_images,
+        )
         self.assertEqual(len(candidates), 630)
         self.assertEqual(sum(item.bank == "upper" for item in candidates), 315)
         self.assertEqual(sum(item.bank == "lower" for item in candidates), 315)
+
+        for bank in ("upper", "lower"):
+            report = diagnostics[bank]
+            self.assertEqual(report["accepted_after_deduplication"], 315)
+            self.assertGreaterEqual(report["contour_count"], 315)
+            self.assertIn("otsu_threshold", report)
+            self.assertIn("filter_rejections", report)
+            self.assertIn("contours", report)
+            self.assertEqual(
+                debug_images[bank]["blackhat"].shape,
+                debug_images[bank]["mask"].shape,
+            )
 
     def test_ignores_long_horizontal_line_and_keeps_round_hole(self) -> None:
         image = np.full((150, 400, 3), 245, dtype=np.uint8)
