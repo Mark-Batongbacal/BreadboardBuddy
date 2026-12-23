@@ -24,6 +24,53 @@ from .hole_detector import HoleCandidate
 
 
 @dataclass(frozen=True)
+class RowClusterDiagnostics:
+    """Support and spacing evidence for the detected terminal-row bands."""
+
+    projected_centres_px: tuple[float, ...]
+    candidate_counts: tuple[int, ...]
+    spacing_px: tuple[float, ...]
+    spacing_ratios: tuple[float, ...]
+    median_spacing_px: float
+    min_candidate_count: int
+    min_required_candidate_count: int
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "projected_centres_px": list(self.projected_centres_px),
+            "candidate_counts": list(self.candidate_counts),
+            "spacing_px": list(self.spacing_px),
+            "spacing_ratios": list(self.spacing_ratios),
+            "median_spacing_px": self.median_spacing_px,
+            "min_candidate_count": self.min_candidate_count,
+            "min_required_candidate_count": self.min_required_candidate_count,
+        }
+
+
+class RowClusterQualityError(ValueError):
+    """Raised when image candidates cannot support a trustworthy row lattice."""
+
+    def __init__(
+        self,
+        bank_name: str,
+        diagnostics: RowClusterDiagnostics,
+        reasons: Sequence[str],
+    ) -> None:
+        self.bank_name = bank_name
+        self.diagnostics = diagnostics
+        self.reasons = tuple(reasons)
+        centres = ", ".join(f"{value:.2f}" for value in diagnostics.projected_centres_px)
+        counts = ", ".join(str(value) for value in diagnostics.candidate_counts)
+        spacings = ", ".join(f"{value:.2f}" for value in diagnostics.spacing_px)
+        super().__init__(
+            f"Row-cluster quality failed for {bank_name}: {'; '.join(self.reasons)}. "
+            f"Projected centres=[{centres}] px; candidate counts=[{counts}]; "
+            f"spacing=[{spacings}] px; minimum row support="
+            f"{diagnostics.min_required_candidate_count} candidates."
+        )
+
+
+@dataclass(frozen=True)
 class GridAssignment:
     """One detected candidate assigned to a logical terminal hole."""
 
@@ -50,6 +97,7 @@ class BankGridFit:
     unmatched_candidate_indices: tuple[int, ...]
     column_pitch_px: float
     row_pitch_px: float
+    row_cluster_diagnostics: RowClusterDiagnostics
 
     @property
     def expected_count(self) -> int:
@@ -149,6 +197,67 @@ def _cluster_rows(values: np.ndarray, row_count: int) -> tuple[np.ndarray, np.nd
 
     labels = np.argmin(np.abs(values[:, None] - centres[None, :]), axis=1)
     return labels, centres
+
+
+def _validate_row_clusters(
+    bank_name: str,
+    centres: np.ndarray,
+    labels: np.ndarray,
+    columns: int,
+) -> RowClusterDiagnostics:
+    """Reject row clusters that are too sparse or too unevenly spaced.
+
+    Each row needs enough independent candidates to estimate its column
+    periodicity. Spacing ratios also catch a quantile/K-means split that has
+    accidentally divided one physical row or merged two neighbouring rows.
+    """
+    candidate_counts_array = np.bincount(labels, minlength=len(centres))
+    spacings_array = np.diff(centres)
+    median_spacing = float(np.median(spacings_array)) if spacings_array.size else 0.0
+    spacing_ratios_array = (
+        spacings_array / median_spacing
+        if median_spacing > 0
+        else np.zeros_like(spacings_array)
+    )
+    required_support = max(8, columns // 3)
+    diagnostics = RowClusterDiagnostics(
+        projected_centres_px=tuple(float(value) for value in centres),
+        candidate_counts=tuple(int(value) for value in candidate_counts_array),
+        spacing_px=tuple(float(value) for value in spacings_array),
+        spacing_ratios=tuple(float(value) for value in spacing_ratios_array),
+        median_spacing_px=median_spacing,
+        min_candidate_count=int(np.min(candidate_counts_array)),
+        min_required_candidate_count=required_support,
+    )
+
+    reasons: list[str] = []
+    weak_rows = [
+        index
+        for index, count in enumerate(diagnostics.candidate_counts)
+        if count < required_support
+    ]
+    if weak_rows:
+        detail = ", ".join(
+            f"row {index + 1} ({diagnostics.candidate_counts[index]} candidates)"
+            for index in weak_rows
+        )
+        reasons.append(
+            f"insufficient support in {detail}"
+        )
+
+    if spacing_ratios_array.size and (
+        float(np.min(spacing_ratios_array)) < 0.65
+        or float(np.max(spacing_ratios_array)) > 1.35
+    ):
+        ratios = ", ".join(f"{value:.2f}" for value in spacing_ratios_array)
+        reasons.append(
+            f"row spacing is inconsistent (spacing/median ratios=[{ratios}], "
+            "expected 0.65–1.35)"
+        )
+
+    if reasons:
+        raise RowClusterQualityError(bank_name, diagnostics, reasons)
+    return diagnostics
 
 
 def _periodic_fit(
@@ -365,6 +474,12 @@ def _fit_bank(
     projected_columns = centered @ column_axis
     projected_rows = centered @ row_axis
     row_labels_index, row_centres = _cluster_rows(projected_rows, len(row_labels))
+    row_cluster_diagnostics = _validate_row_clusters(
+        bank_name,
+        row_centres,
+        row_labels_index,
+        columns,
+    )
 
     # Estimate the column lattice across all five rows first. This pools the
     # repeated column positions and prevents a sparse/noisy individual row
@@ -511,6 +626,7 @@ def _fit_bank(
         unmatched_candidate_indices=unmatched,
         column_pitch_px=column_pitch_fitted,
         row_pitch_px=row_pitch_fitted,
+        row_cluster_diagnostics=row_cluster_diagnostics,
     )
 
 
