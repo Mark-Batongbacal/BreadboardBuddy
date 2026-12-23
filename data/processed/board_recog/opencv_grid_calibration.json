@@ -9,6 +9,28 @@
   "matched_count": 629,
   "missing_count": 1,
   "unmatched_candidate_count": 3,
+  "detector_parameters": {
+    "blackhat_kernel": 13,
+    "min_contrast": 3.0,
+    "min_circularity": 0.3,
+    "min_diameter_px": 3.0,
+    "max_diameter_px": 14.0,
+    "fit_iterations": 6
+  },
+  "search_regions": {
+    "upper": [
+      75,
+      285,
+      1215,
+      395
+    ],
+    "lower": [
+      75,
+      415,
+      1215,
+      510
+    ]
+  },
   "banks": {
     "upper": {
       "column_coefficients": [
@@ -47,5 +69,5 @@
       "p95_grid_fit_residual_px": 3.0689327513668876
     }
   },
-  "interpretation": "Residuals measure agreement between candidates and the fitted grid. They are not independent ground-truth detection accuracy metrics."
+  "interpretation": "Residuals measure agreement between candidates and the fitted grid. They are not independent ground-truth detection metrics."
 }
