@@ -585,7 +585,10 @@ def main() -> int:
     )
 
     print(f"Input rotation              : {parameters['input_rotation_degrees']} degrees")
-    print("Coordinate frame            : normalized processing image")
+    coordinate_frame_label = (
+        "normalized processing image" if args.rotate_180 else "source image"
+    )
+    print(f"Coordinate frame            : {coordinate_frame_label}")
     print(f"Expected terminal holes     : {STANDARD_830.terminal_point_count}")
     print(f"OpenCV candidates           : {len(candidates)}")
     print(f"Assigned to fitted grid     : {result.matched_count}")
